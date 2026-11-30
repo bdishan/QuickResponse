@@ -1,0 +1,1843 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#153c35"><title>QuickResponse | Wildfire Health Relief Matching (demo)</title><style>
+    :root { color-scheme: light; font: 16px/1.5 system-ui, -apple-system, sans-serif; color: #172e29; background: #edf2ef; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    header { background: #153c35; color: #fff; padding: 1.15rem 1rem 0; }
+    .wrap { width: min(100% - 2rem, 1040px); margin: auto; }
+    header .wrap { width: min(100%, 1040px); }
+    .topline, .controls, .section-heading, .tags, .filter-bar, .preset-bar, .map-legend { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; }
+    .topline, .section-heading { justify-content: space-between; }
+    h1 { margin: 0; font-size: 1.8rem; letter-spacing: -.03em; }
+    header p { margin: .25rem 0 .75rem; color: #e2f1e8; }
+    h2 { margin: 0; font-size: 1.25rem; }
+    h3 { margin: 1rem 0 .5rem; font-size: 1rem; }
+    p { margin: .5rem 0; }
+    main { padding: 1rem 0 2rem; }
+
+    /* Mode Tabs */
+    .mode-tabs { display: flex; gap: .4rem; margin-top: .9rem; border-bottom: 1px solid rgba(255,255,255,.2); }
+    .mode-tab { background: rgba(255,255,255,.12); color: #e2f1e8; border: 1px solid rgba(255,255,255,.25); border-bottom: 0; border-radius: .55rem .55rem 0 0; padding: .65rem 1.05rem; font-size: .98rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: .45rem; }
+    .mode-tab:hover { background: rgba(255,255,255,.22); color: #fff; }
+    .mode-tab[aria-selected="true"] { background: #edf2ef; color: #153c35; border-color: #edf2ef; }
+    .tab-pill { background: #b3261e; color: #fff; border-radius: 999px; padding: .08rem .5rem; font-size: .75rem; font-weight: 800; }
+
+    section.panel, footer { background: #fff; border: 1px solid #b7c9bd; border-radius: .7rem; margin-bottom: 1rem; padding: 1rem; }
+    .notice { border-left: .35rem solid #a34a10 !important; background: #fff4e3 !important; }
+    .toast-banner { border-left: .35rem solid #1d6940 !important; background: #e5f4e9 !important; margin-bottom: 1rem; padding: .85rem 1rem; border-radius: .6rem; border: 1px solid #9cc7ab; }
+    .muted { color: #425b51; font-size: .9rem; }
+    .badge, .tag { display: inline-block; border-radius: .3rem; padding: .16rem .48rem; font-size: .78rem; font-weight: 700; }
+    .badge { background: #f9d487; color: #4a2b00; }
+    .tag { background: #e4eee8; color: #194533; }
+    .urgent { background: #ffe1d9; color: #842d16; }
+    .merged-tag { background: #dce8ff; color: #163a6a; }
+    .channel-tag { background: #eef1f5; color: #2b3a4a; border: 1px solid #cfd8e3; }
+    .dispatched-tag { background: #d4edda; color: #155724; }
+
+    ul.updates { padding-left: 1.25rem; margin-bottom: .4rem; }
+    .updates li { margin: .45rem 0; }
+    fieldset { border: 0; padding: 0; margin: 1rem 0; min-width: 0; }
+    legend { padding: 0; margin-bottom: .45rem; font-weight: 700; }
+    .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: .5rem; }
+    .choice { display: flex; align-items: center; gap: .55rem; min-height: 2.8rem; border: 1px solid #afc1b6; border-radius: .4rem; padding: .5rem; cursor: pointer; }
+    .choice:has(input:checked) { background: #e5f4e9; border-color: #24653e; }
+    input[type="checkbox"], input[type="radio"] { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #1d6940; flex: none; }
+    button, select, input[type="text"], textarea { font: inherit; border: 1px solid #204b3c; border-radius: .4rem; padding: .55rem .7rem; }
+    button { background: #205a3c; color: white; font-weight: 650; cursor: pointer; }
+    button:hover { background: #123f2a; }
+    select, input[type="text"], textarea { background: white; color: #172e29; max-width: 100%; }
+    button:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid #bd5d0b; outline-offset: 2px; }
+    .control-label { display: block; font-weight: 700; margin: .8rem 0 .3rem; }
+    .list { display: grid; gap: .65rem; }
+    .card { border: 1px solid #cfddd3; background: #f8faf8; border-radius: .5rem; padding: .8rem; transition: border-color .2s, box-shadow .2s; }
+    .card.highlighted { border: 2px solid #bd5d0b; box-shadow: 0 0 0 3px rgba(189,93,11,.18); }
+    .card p:first-child { margin-top: 0; }
+    .card p:last-child { margin-bottom: 0; }
+    .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: .5rem; margin-bottom: .35rem; }
+    .tags { margin-top: .5rem; }
+    .count { color: #763613; font-weight: 750; }
+    .status { font-weight: 700; color: #fff; }
+    .header-button { background: #fff; color: #153c35; border-color: #fff; }
+    .header-button:hover { background: #e4f2e8; }
+    details summary { cursor: pointer; font-weight: 700; }
+
+    /* KPI Strip & Simulator */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .65rem; margin-bottom: 1rem; }
+    .kpi-card { background: #fff; border: 1px solid #b7c9bd; border-radius: .65rem; padding: .8rem; }
+    .kpi-num { font-size: 1.65rem; font-weight: 800; color: #153c35; line-height: 1.15; }
+    .kpi-num.kpi-urgent { color: #b3261e; }
+    .kpi-label { font-size: .84rem; color: #425b51; font-weight: 600; margin-top: .2rem; }
+
+    /* Tactical Relief Map */
+    .map-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem; margin: .65rem 0; }
+    .map-shell { position: relative; border: 1px solid #8fa89a; border-radius: .6rem; overflow: hidden; background: #dfeae3; height: 400px; }
+    #leaflet-map { width: 100%; height: 100%; z-index: 1; }
+    #radar-map { width: 100%; height: 100%; display: block; background: #e8f0eb; }
+    .map-legend { margin-top: .6rem; font-size: .84rem; color: #2c443b; }
+    .legend-item { display: inline-flex; align-items: center; gap: .35rem; background: #f4f8f5; border: 1px solid #cfddd3; border-radius: .35rem; padding: .2rem .5rem; font-weight: 600; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; flex: none; }
+    .dot-urgent { background: #b3261e; box-shadow: 0 0 0 3px rgba(179,38,30,.25); }
+    .dot-need { background: #c85a17; }
+    .dot-offer { background: #1d6940; }
+    .dot-dispatched { background: #1f4e8c; }
+    .line-swatch { width: 18px; height: 0; border-top: 2.5px dashed #1f4e8c; display: inline-block; }
+    .map-inspector { margin-top: .65rem; padding: .75rem; border-radius: .5rem; background: #f4f8f5; border: 1px solid #b7c9bd; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem; }
+    .text-only-map-summary { display: none; }
+
+    /* Custom Leaflet Pin Markers */
+    .qr-pin { width: 32px; height: 32px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); display: flex; align-items: center; justify-content: center; font-size: 15px; color: #fff; font-weight: 800; cursor: pointer; }
+    .qr-pin.urgent { background: #b3261e; animation: pulsePin 1.7s infinite; }
+    .qr-pin.need { background: #c85a17; }
+    .qr-pin.offer { background: #1d6940; }
+    .qr-pin.dispatched { background: #1f4e8c; animation: none; }
+    .qr-pin.selected-pin { outline: 3px solid #172e29; transform: scale(1.14); }
+    @keyframes pulsePin {
+      0% { box-shadow: 0 0 0 0 rgba(179,38,30,.65); }
+      70% { box-shadow: 0 0 0 11px rgba(179,38,30,0); }
+      100% { box-shadow: 0 0 0 0 rgba(179,38,30,0); }
+    }
+
+    .ingest-box { display: grid; gap: .55rem; margin-top: .6rem; }
+    .ingest-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem; }
+    @media (max-width: 680px) { .ingest-row { grid-template-columns: 1fr; } }
+    .preset-btn { background: #eef5f0; color: #153c35; border: 1px solid #8fa89a; font-size: .82rem; padding: .35rem .6rem; font-weight: 600; text-align: left; }
+    .preset-btn:hover { background: #dcebe1; }
+    .filter-btn { background: #fff; color: #172e29; border: 1px solid #8fa89a; font-size: .85rem; padding: .35rem .65rem; }
+    .filter-btn[aria-pressed="true"] { background: #153c35; color: #fff; border-color: #153c35; }
+    .dispatch-btn { background: #1f4e8c; border-color: #1f4e8c; font-size: .86rem; padding: .4rem .75rem; }
+    .dispatch-btn:hover { background: #163a6a; }
+    .dispatch-btn:disabled { background: #6c8578; border-color: #6c8578; cursor: default; }
+    .raw-sources { margin-top: .45rem; padding-left: .75rem; border-left: 2px solid #b7c9bd; font-size: .88rem; color: #2c443b; }
+
+    /* Low-bandwidth text-only mode */
+    .text-only, .text-only header, .text-only section.panel, .text-only footer, .text-only .card, .text-only .kpi-card, .text-only .toast-banner, .text-only .map-inspector { background: white !important; color: black !important; border-color: black !important; border-radius: 0; box-shadow: none; }
+    .text-only header p, .text-only .status, .text-only .muted, .text-only .kpi-num, .text-only .kpi-label { color: black !important; }
+    .text-only .badge, .text-only .tag, .text-only .mode-tab, .text-only .legend-item { color: black !important; background: white !important; border: 1px solid black !important; }
+    .text-only .mode-tab[aria-selected="true"] { text-decoration: underline; }
+    .text-only .map-shell { display: none !important; }
+    .text-only .text-only-map-summary { display: block; border: 1px solid black; padding: .65rem; margin-top: .5rem; }
+
+    .banner p { margin: .2rem 0; }
+    .big-buttons { display: grid; gap: .8rem; margin-top: .8rem; }
+    button.big { width: 100%; min-height: 4.5rem; font-size: 1.4rem; border-radius: .7rem; display: flex; align-items: center; justify-content: center; gap: .6rem; }
+    .big-need { background: #b3261e; border-color: #b3261e; }
+    .big-need:hover { background: #8c1d18; }
+    .big-help { background: #205a3c; }
+    .big-check { background: #1f4e8c; border-color: #1f4e8c; }
+    .big-check:hover { background: #163a6a; }
+    button.go { margin-top: 1rem; background: #153c35; }
+    .back { background: transparent; color: #153c35; border: 0; padding: .4rem 0; font-size: 1.1rem; }
+    .back:hover { background: transparent; text-decoration: underline; }
+    .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: .6rem; margin: .8rem 0; }
+    .tile { min-height: 5.2rem; background: #fff; color: #172e29; border: 2px solid #8fa89a; border-radius: .7rem; font-size: .98rem; padding: .45rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; text-align: center; }
+    .tile .icon { font-size: 1.75rem; }
+    .tile:hover { background: #eef5f0; }
+    .tile[aria-pressed="true"] { background: #1d6940; color: #fff; border-color: #0f3f25; }
+    .more { margin-bottom: 1rem; }
+    .more > summary { background: #fff; border: 1px solid #b7c9bd; border-radius: .7rem; padding: .9rem 1rem; margin-bottom: 1rem; }
+    .more-btn { background: #fff; color: #153c35; }
+    .inbox-btn { width: 100%; margin-top: .8rem; }
+    .gps-btn { background: #fff; color: #153c35; width: 100%; min-height: 3rem; margin: .4rem 0; }
+    .print-only { display: none; }
+    @media print {
+      header, main > :not(.print-only) { display: none !important; }
+      main > .print-only { display: block; color: black; }
+      body { background: white; }
+    }
+
+    /* Merge additions */
+    .lang-toggle { display: inline-flex; gap: .35rem; }
+    .lang-btn { background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.6); padding: .3rem .7rem; font-size: .9rem; }
+    .lang-btn:hover { background: rgba(255,255,255,.15); }
+    .lang-btn[aria-pressed="true"] { background: #fff; color: #153c35; border-color: #fff; }
+    .chip-bar { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; margin: .4rem 0; }
+    .place-btn[aria-pressed="true"] { background: #153c35; color: #fff; border-color: #153c35; }
+    .review-tag { background: #fff0c2; color: #5c4300; }
+    .missing-tag { background: #f3e8ff; color: #4b2a6b; }
+    .review-actions { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
+    .review-btn { font-size: .85rem; padding: .35rem .65rem; }
+    .keep-btn { background: #fff; color: #153c35; }
+    .dot-you { background: #6b3fa0; }
+    .qr-pin.you { background: #6b3fa0; }
+    .text-only .lang-btn, .text-only .place-btn { color: black !important; background: white !important; border-color: black !important; }
+    .text-only .lang-btn[aria-pressed="true"], .text-only .place-btn[aria-pressed="true"] { font-weight: 800; text-decoration: underline; }
+    .wide-input { width: 100%; box-sizing: border-box; }
+    .card-actions { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .55rem; }
+    .share-btn { background: #1d6940; border-color: #1d6940; font-size: .9rem; padding: .5rem .8rem; }
+    .share-btn:hover { background: #154f30; }
+    .resolve-btn { background: #fff; color: #153c35; font-size: .86rem; padding: .4rem .75rem; }
+    .tags .resolve-btn { margin-left: .3rem; }
+    .resolved-tag { background: #d4edda; color: #155724; }
+    .queued-tag { background: #fff3cd; color: #6b4e00; }
+    .card.resolved { opacity: .65; }
+    .text-only .share-btn, .text-only .resolve-btn { color: black !important; background: white !important; border-color: black !important; }
+
+    .toast-banner { position: sticky; top: .5rem; z-index: 1100; box-shadow: 0 6px 18px rgba(0,0,0,.18); }
+</style></head><body>
+<header>
+  <div class="wrap">
+    <div class="topline">
+      <h1>QuickResponse</h1>
+      <div class="lang-toggle" role="group" aria-label="Language / Langue">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false" lang="fr">Français</button>
+      </div>
+    </div>
+    <p data-i18n="subtitle">Wildfire health relief matching · demonstration, not a live emergency service</p>
+    <div class="controls">
+      <span class="badge">DEMO · EXAMPLE DATA</span>
+      <span id="connection" class="status" role="status">Online · alerts are simulated</span>
+      <label><input id="text-only" type="checkbox"> <span data-i18n="textOnly">Low-bandwidth text-only</span></label>
+      <button type="button" id="print" class="header-button" data-i18n="print">Print checklist</button>
+    </div>
+    <div class="mode-tabs" role="tablist" aria-label="QuickResponse">
+      <button type="button" id="tab-intake" class="mode-tab" role="tab" aria-selected="true" aria-controls="panel-intake">🆘 <span data-i18n="tabIntake">Quick Intake</span></button>
+      <button type="button" id="tab-dashboard" class="mode-tab" role="tab" aria-selected="false" aria-controls="panel-dashboard" tabindex="-1">📡 <span data-i18n="tabDashboard">Command Dashboard</span> <span class="tab-pill" id="tab-urgent-badge"></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="panel notice banner">
+    <p><strong data-i18n="bannerTitle">EXAMPLE alert:</strong> <span data-i18n="bannerText">Evacuation order for a fictional community; reception centre open.</span></p>
+    <p class="muted"><span class="badge">MOCK / EXAMPLE</span> <span data-i18n="bannerSource">Fictional source · updated Nov 28, 9:00 a.m. MT. Follow real official alerts.</span></p>
+  </section>
+
+  <div id="panel-intake" class="tab-panel" role="tabpanel" aria-labelledby="tab-intake">
+    <section id="simple" class="panel" aria-live="polite">
+      <div id="view-home" class="view">
+        <h2 data-i18n="homeQ">What do you need to do?</h2>
+        <div class="big-buttons">
+          <button type="button" class="big big-need" data-go="need">🆘 <span data-i18n="btnNeed">I need help</span></button>
+          <button type="button" class="big big-help" data-go="help">🤝 <span data-i18n="btnHelp">I can help</span></button>
+          <button type="button" class="big big-check" data-go="check">👀 <span data-i18n="btnCheck">Check on someone</span></button>
+        </div>
+        <button type="button" class="more-btn inbox-btn" data-go="inbox">🔔 <span data-i18n="inboxBtn">Helper inbox (simulated)</span> <span id="inbox-count"></span></button>
+        <div class="chip-bar">
+          <strong data-i18n="demoAs">Demo as if you are in:</strong>
+          <button type="button" class="more-btn place-btn" data-place="jasper" aria-pressed="false">Jasper</button>
+          <button type="button" class="more-btn place-btn" data-place="edson" aria-pressed="false">Edson</button>
+          <button type="button" class="more-btn place-btn" data-place="fortmcmurray" aria-pressed="false">Fort McMurray</button>
+          <button type="button" class="more-btn place-btn" data-place="kelowna" aria-pressed="false">Kelowna</button>
+        </div>
+        <p class="muted" data-i18n="placeNote">Real community coordinates (GeoNames, Open Government Licence – Canada). Nearby posts are still fictional.</p>
+        <p class="muted" data-i18n="futureNote">Choose a demo town to try this without GPS. If you use GPS, review any map link before sharing. The street map downloads images for the area shown.</p>
+      </div>
+
+      <div id="view-inbox" class="view" hidden>
+        <button type="button" class="back" data-go="home">← <span data-i18n="back">Back</span></button>
+        <h2 data-i18n="inboxTitle">Helper inbox (simulated)</h2>
+        <p class="muted" data-i18n="inboxNote">MOCK: shows the alert a helper would get on their phone when a nearby need matches their offer. Real push/SMS and sharing the requester's name and location (with consent) are future work.</p>
+        <div id="inbox-list" class="list"></div>
+      </div>
+
+      <div id="view-need" class="view" hidden>
+        <button type="button" class="back" data-go="home">← <span data-i18n="back">Back</span></button>
+        <h2 data-i18n="tapNeed">Tap what you need</h2>
+        <div id="tiles-need" class="tiles"></div>
+        <button type="button" class="gps-btn" data-loc>📍 <span class="loc-text">Tap to share your location</span></button>
+        <button type="button" id="go-need" class="big go" data-i18n="showHelp">Show help</button>
+      </div>
+
+      <div id="view-help" class="view" hidden>
+        <button type="button" class="back" data-go="home">← <span data-i18n="back">Back</span></button>
+        <h2 data-i18n="tapHave">Tap what you can offer</h2>
+        <div id="tiles-help" class="tiles"></div>
+        <button type="button" class="gps-btn" data-loc>📍 <span class="loc-text">Tap to share your location</span></button>
+        <button type="button" id="go-help" class="big go" data-i18n="showWho">Show who needs it</button>
+      </div>
+
+      <div id="view-check" class="view" hidden>
+        <button type="button" class="back" data-go="home">← <span data-i18n="back">Back</span></button>
+        <h2 data-i18n="howIs">How is the person?</h2>
+        <div id="tiles-status" class="tiles status-tiles"></div>
+        <label class="control-label" for="check-name" data-i18n="checkName">Person's name</label>
+        <input id="check-name" type="text" class="wide-input" autocomplete="off" maxlength="80" data-i18n-ph="checkNamePh" placeholder="e.g. Example Person A (demo: made-up names only)">
+        <label class="control-label" for="check-contact" data-i18n="checkContact">Phone or other contact (optional)</label>
+        <input id="check-contact" type="text" class="wide-input" autocomplete="off" maxlength="80" data-i18n-ph="checkContactPh" placeholder="e.g. 555-0100 (demo: made-up numbers only)">
+        <button type="button" class="gps-btn" data-loc>📍 <span class="loc-text">Tap to share your location</span></button>
+        <label class="choice"><input id="simple-consent" type="checkbox"> <span data-i18n="consent">I have the person's consent to submit this check-in.</span></label>
+        <button type="button" id="go-check" class="big go" data-i18n="send">Send check-in</button>
+        <p id="simple-check-message" class="muted" role="status"></p>
+      </div>
+
+      <div id="view-result" class="view" hidden>
+        <button type="button" class="back" data-go="home">← <span data-i18n="back">Back</span></button>
+        <h2 id="result-title"></h2>
+        <div id="result-list" class="list"></div>
+        <button type="button" id="see-more" class="more-btn" hidden data-i18n="seeMore">See more</button>
+      </div>
+    </section>
+
+    <details id="more" class="more">
+      <summary data-i18n="moreMenu">More: example bulletin, offline use, local hub idea</summary>
+      <section class="panel notice">
+        <div class="section-heading"><h2 data-i18n="official">Example official bulletin</h2><span class="badge">MOCK / EXAMPLE</span></div>
+        <p class="muted" data-i18n="officialNote">Fictional government-style bulletin, not an official Alberta source. Fixed example time: Nov 28, 2026, 9:00 a.m. MT.</p>
+        <ul class="updates">
+          <li data-i18n="off1">Evacuation order: a fictional community; residents who use home medical devices may lose power.</li>
+          <li data-i18n="off2">Evacuation alert: a nearby fictional area is preparing mobility-assisted evacuation.</li>
+          <li data-i18n="off3">Reception centre: open with backup power and a medication fridge (example).</li>
+          <li data-i18n="off4">Air quality: heavy smoke; people with asthma or heart or lung conditions are at higher risk.</li>
+        </ul>
+        <p><strong data-i18n="liveFeeds">Live feeds = future work.</strong> <span data-i18n="liveFeedsNote">Do not use this mock information for emergency decisions; follow real official alerts and local authorities.</span></p>
+      </section>
+      <section class="panel">
+        <h2 data-i18n="offline">Offline use</h2>
+        <p data-i18n="offlineText">This file works offline once opened. The street map switches to a simple offline view, and the queue simulates sending on reconnect. Entries are lost when you reload or close the tab.</p>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><h2 data-i18n="hub">Local hub idea (future)</h2><span class="badge">MOCK / EXAMPLE</span></div>
+        <p data-i18n="hubText">Future idea: a volunteer could host a local Wi-Fi hub so nearby phones share requests and offers without internet. This screen does not connect to any device or create a network.</p>
+        <ul class="updates">
+          <li>EXAMPLE device A · nearby</li>
+          <li>EXAMPLE device B · nearby</li>
+          <li>EXAMPLE device C · waiting</li>
+        </ul>
+      </section>
+    </details>
+  </div>
+  <div id="panel-dashboard" class="tab-panel" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+    <div id="dispatch-toast" class="toast-banner" role="status" hidden></div>
+
+    <div class="kpi-grid">
+      <div class="kpi-card"><div id="kpi-total" class="kpi-num">0</div><div class="kpi-label" data-i18n="kpiTotal">Requests &amp; offers</div></div>
+      <div class="kpi-card"><div id="kpi-urgent" class="kpi-num kpi-urgent">0</div><div class="kpi-label" data-i18n="kpiUrgent">Flagged urgent</div></div>
+      <div class="kpi-card"><div id="kpi-merged" class="kpi-num">0</div><div class="kpi-label" data-i18n="kpiMerged">Duplicate posts merged</div></div>
+      <div class="kpi-card"><div id="kpi-matched" class="kpi-num">0</div><div class="kpi-label" data-i18n="kpiMatched">Matches ready</div></div>
+    </div>
+
+    <section class="panel" aria-labelledby="map-heading">
+      <div class="section-heading">
+        <h2 id="map-heading" data-i18n="mapTitle">Relief map: needs and nearby offers</h2>
+        <div class="filter-bar">
+          <button type="button" id="toggle-vectors" class="filter-btn" aria-pressed="true" data-i18n="showLines">Show match lines</button>
+          <button type="button" id="toggle-map-mode" class="filter-btn" aria-pressed="false">Offline view</button>
+          <button type="button" id="recentre" class="filter-btn" data-i18n="recentre">⌖ Recentre</button>
+        </div>
+      </div>
+      <p class="muted" data-i18n="mapDesc">Example posts are placed near your location (or the demo town). Posts that name a real town are pinned there. Locations are approximate.</p>
+      <div class="map-toolbar">
+        <div class="chip-bar">
+          <strong data-i18n="demoAs">Demo as if you are in:</strong>
+          <button type="button" class="filter-btn place-btn" data-place="jasper" aria-pressed="false">Jasper</button>
+          <button type="button" class="filter-btn place-btn" data-place="edson" aria-pressed="false">Edson</button>
+          <button type="button" class="filter-btn place-btn" data-place="fortmcmurray" aria-pressed="false">Fort McMurray</button>
+          <button type="button" class="filter-btn place-btn" data-place="kelowna" aria-pressed="false">Kelowna</button>
+          <button type="button" id="dash-gps" class="filter-btn" data-i18n="useGps">📍 My location</button>
+        </div>
+        <span id="map-status-note" class="muted"></span>
+      </div>
+      <div id="map-shell" class="map-shell">
+        <div id="leaflet-map"></div>
+        <svg id="radar-map" viewBox="0 0 800 400" role="group" aria-label="Offline relief map" hidden></svg>
+      </div>
+      <div id="text-only-map-summary" class="text-only-map-summary"></div>
+      <div class="map-legend">
+        <span class="legend-item"><span class="dot dot-urgent"></span><span data-i18n="lgUrgent">Urgent need</span></span>
+        <span class="legend-item"><span class="dot dot-need"></span><span data-i18n="lgNeed">Need</span></span>
+        <span class="legend-item"><span class="dot dot-offer"></span><span data-i18n="lgOffer">Relief offer (unverified)</span></span>
+        <span class="legend-item"><span class="dot dot-dispatched"></span><span data-i18n="lgClaimed">Responder claimed (simulated)</span></span>
+        <span class="legend-item"><span class="dot dot-you"></span><span data-i18n="lgYou">You (this device)</span></span>
+        <span class="legend-item"><span class="line-swatch"></span><span data-i18n="lgLine">Possible match</span></span>
+      </div>
+      <div id="map-inspector" class="map-inspector" aria-live="polite">
+        <div>
+          <strong data-i18n="selPin">Selected pin:</strong> <span id="inspector-title">Tap a pin to see its posts.</span>
+          <div id="inspector-meta" class="muted"></div>
+        </div>
+        <button type="button" id="inspector-jump" class="more-btn" hidden data-i18n="jump">Jump to card ↓</button>
+      </div>
+      <p class="muted" data-i18n="mapCredit">Town coordinates: GeoNames, Open Government Licence – Canada (approximate). Street map: © OpenStreetMap contributors; Humanitarian style by HOT, hosted by OpenStreetMap France. It needs internet and downloads images for the area shown; the offline view does not.</p>
+    </section>
+
+    <section class="panel" aria-labelledby="ingest-heading">
+      <div class="section-heading"><h2 id="ingest-heading" data-i18n="ingestTitle">Social &amp; SMS post parser (demo)</h2><span class="badge">KEYWORD RULES + DEDUP</span></div>
+      <p class="muted" data-i18n="ingestDesc">Paste a public post or text message (use made-up examples, not real people's details). Simple keyword rules guess the need or offer, the category, urgency, language, and any named town, then merge repeats of the same need from the same place. Rules can be wrong, so unsure cases are flagged for a person to review.</p>
+      <div class="ingest-box">
+        <div id="ingest-channels" class="chip-bar" role="group" aria-label="Channel">
+          <strong data-i18n="channelLbl">Channel:</strong>
+          <button type="button" class="filter-btn" data-channel="SMS / WhatsApp" aria-pressed="true">SMS / WhatsApp</button>
+          <button type="button" class="filter-btn" data-channel="Facebook Group" aria-pressed="false">Facebook Group</button>
+          <button type="button" class="filter-btn" data-channel="X / Twitter" aria-pressed="false">X / Twitter</button>
+          <button type="button" class="filter-btn" data-channel="Reddit" aria-pressed="false">Reddit</button>
+          <button type="button" class="filter-btn" data-channel="Nextdoor" aria-pressed="false">Nextdoor</button>
+        </div>
+        <div class="ingest-row">
+          <input id="ingest-text" type="text" aria-label="Post text" data-i18n-ph="ingestPh" placeholder="e.g., Need insulin and a fridge, power is out in Hinton">
+          <button type="button" id="ingest-btn" data-i18n="ingestBtn">Add post</button>
+        </div>
+        <div class="preset-bar">
+          <span class="muted" data-i18n="presetsLbl">Try an example:</span>
+          <button type="button" class="preset-btn" data-preset-channel="SMS / WhatsApp" data-preset="SMS: Dad still out of oxygen power, portable concentrator at 10% battery" data-pin="1.25,2.05" data-i18n="preset1">1. Same oxygen plea again (SMS) → merges</button>
+          <button type="button" class="preset-btn" data-preset-channel="X / Twitter" data-preset="URGENT: ਵਿਅਕਤੀ ਨੂੰ ਇਨਸੁਲਿਨ (insulin) ਦੀ ਲੋੜ ਹੈ, fridge power out" data-i18n="preset2">2. Punjabi + English insulin plea, no location → review</button>
+          <button type="button" class="preset-btn" data-preset-channel="Reddit" data-preset="Can offer portable generator &amp; battery pack for anyone on oxygen" data-pin="2.6,2.4" data-i18n="preset3">3. Generator offer (Reddit) → new match</button>
+          <button type="button" class="preset-btn" data-preset-channel="Facebook Group" data-preset="Need a ride from Hinton for dialysis, no car" data-i18n="preset4">4. Ride needed from Hinton → no nearby offer</button>
+        </div>
+        <p id="ingest-feedback" class="muted" role="status"></p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="matches-heading">
+      <div class="section-heading"><h2 id="matches-heading" data-i18n="dashboard">Matches: need ↔ nearby offer</h2><span class="badge">URGENT FIRST</span></div>
+      <p class="muted" data-i18n="matchDesc">Same category, within 10 km, urgent first, nearest first. Claiming is simulated: nothing is sent.</p>
+      <p id="unmatched" class="count"></p>
+      <div id="matches" class="list" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="feed-heading">
+      <div class="section-heading">
+        <h2 id="feed-heading" data-i18n="feed">All posts (merged)</h2>
+        <div id="feed-filters" class="filter-bar" role="group" aria-label="Filter">
+          <button type="button" class="filter-btn" data-filter="all" aria-pressed="true" data-i18n="fAll">All</button>
+          <button type="button" class="filter-btn" data-filter="urgent" aria-pressed="false" data-i18n="fUrgent">Urgent</button>
+          <button type="button" class="filter-btn" data-filter="merged" aria-pressed="false" data-i18n="fMerged">Merged</button>
+          <button type="button" class="filter-btn" data-filter="review" aria-pressed="false" data-i18n="fReview">Needs review</button>
+          <button type="button" class="filter-btn" data-filter="need" aria-pressed="false" data-i18n="fNeed">Needs</button>
+          <button type="button" class="filter-btn" data-filter="offer" aria-pressed="false" data-i18n="fOffer">Offers</button>
+        </div>
+      </div>
+      <p class="muted" data-i18n="feedDesc">Example posts from different channels, grouped into one card per need or offer. Not verified.</p>
+      <p id="feed-status" class="muted" role="status"></p>
+      <div id="feed" class="list"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="report-heading">
+      <h2 id="report-heading" data-i18n="report">Check-ins</h2>
+      <p class="muted" data-i18n="reportDesc">Check-ins from Quick Intake (this device) and examples. People nobody can reach need an in-person wellness check.</p>
+      <p id="unreached" class="count"></p>
+      <div id="reports-list" class="list"></div>
+    </section>
+
+  </div>
+
+  <section class="print-only">
+    <h1 data-i18n="printTitle">QuickResponse checklist</h1>
+    <p data-i18n="printNote">MOCK / EXAMPLE demo. Follow actual official alerts and local authorities.</p>
+    <div id="print-content"></div>
+    <p data-i18n="printEnd">Check official evacuation instructions and prepare essential supplies.</p>
+  </section>
+</main>
+
+<footer class="wrap"><strong data-i18n="privacy">Privacy</strong>: <span data-i18n="privacyShort">Demo only: use fictional names, contact details, and posts. There is no backend or automatic messaging. Share lets you pass a request, which may include a map link, to another app.</span></footer>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let lang = "en";
+const tr = (en, fr) => (lang === "fr" ? fr : en);
+const safeValue = (v) => String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const T = {
+  subtitle: ["Wildfire health relief matching · demonstration, not a live emergency service", "Jumelage d'aide sanitaire lors des feux de forêt · démonstration, pas un service d'urgence réel"],
+  textOnly: ["Low-bandwidth text-only", "Texte seulement (faible débit)"],
+  print: ["Print checklist", "Imprimer la liste"],
+  tabIntake: ["Quick Intake", "Saisie rapide"],
+  tabDashboard: ["Command Dashboard", "Tableau de coordination"],
+  bannerTitle: ["EXAMPLE alert:", "Alerte EXEMPLE :"],
+  bannerText: ["Evacuation order for a fictional community; reception centre open.", "Ordre d'évacuation pour une communauté fictive; centre d'accueil ouvert."],
+  bannerSource: ["Fictional source · updated Nov 28, 9:00 a.m. MT. Follow real official alerts.", "Source fictive · mise à jour le 28 nov., 9 h MT. Suivez les vraies alertes officielles."],
+  homeQ: ["What do you need to do?", "Que voulez-vous faire ?"],
+  btnNeed: ["I need help", "J'ai besoin d'aide"],
+  btnHelp: ["I can help", "Je peux aider"],
+  btnCheck: ["Check on someone", "Prendre des nouvelles de quelqu'un"],
+  inboxBtn: ["Helper inbox (simulated)", "Boîte d'aide (simulée)"],
+  inboxTitle: ["Helper inbox (simulated)", "Boîte d'aide (simulée)"],
+  inboxNote: ["MOCK: shows the alert a helper would get on their phone when a nearby need matches their offer. Real push/SMS and sharing the requester's name and location (with consent) are future work.", "SIMULÉ : l'alerte qu'un aidant recevrait sur son téléphone quand un besoin proche correspond à son offre. Les vraies notifications (push/SMS) et le partage du nom et de la position du demandeur (avec consentement) = travaux futurs."],
+  demoAs: ["Demo as if you are in:", "Démo comme si vous étiez à :"],
+  placeNote: ["Real community coordinates (GeoNames, Open Government Licence – Canada). Nearby posts are still fictional.", "Vraies coordonnées de communautés (GeoNames, Licence du gouvernement ouvert – Canada). Les messages à proximité restent fictifs."],
+  futureNote: ["Choose a demo town to try this without GPS. If you use GPS, review any map link before sharing. The street map downloads images for the area shown.", "Choisissez une ville exemple pour essayer sans GPS. Si vous utilisez le GPS, vérifiez le lien de la carte avant de le partager. La carte routière télécharge les images de la zone affichée."],
+  back: ["Back", "Retour"],
+  tapNeed: ["Tap what you need", "Touchez ce dont vous avez besoin"],
+  tapHave: ["Tap what you can offer", "Touchez ce que vous pouvez offrir"],
+  showHelp: ["Show help", "Voir l'aide"],
+  showWho: ["Show who needs it", "Voir qui en a besoin"],
+  howIs: ["How is the person?", "Comment va la personne ?"],
+  consent: ["I have the person's consent to submit this check-in.", "J'ai le consentement de la personne pour envoyer ce bilan."],
+  send: ["Send check-in", "Envoyer le bilan"],
+  checkName: ["Person's name", "Nom de la personne"],
+  checkNamePh: ["e.g. Example Person A (demo: made-up names only)", "p. ex. Personne exemple A (démo : noms inventés seulement)"],
+  checkContact: ["Phone or other contact (optional)", "Téléphone ou autre contact (facultatif)"],
+  checkContactPh: ["e.g. 555-0100 (demo: made-up numbers only)", "p. ex. 555-0100 (démo : numéros inventés seulement)"],
+  seeMore: ["See more", "Voir plus"],
+  moreMenu: ["More: example bulletin, offline use, local hub idea", "Plus : bulletin exemple, usage hors ligne, idée de relais local"],
+  official: ["Example official bulletin", "Bulletin officiel (exemple)"],
+  officialNote: ["Fictional government-style bulletin, not an official Alberta source. Fixed example time: Nov 28, 2026, 9:00 a.m. MT.", "Bulletin fictif de style gouvernemental, pas une source officielle de l'Alberta. Heure d'exemple fixe : 28 nov. 2026, 9 h MT."],
+  off1: ["Evacuation order: a fictional community; residents who use home medical devices may lose power.", "Ordre d'évacuation : une communauté fictive; les résidents qui utilisent des appareils médicaux à domicile pourraient perdre l'électricité."],
+  off2: ["Evacuation alert: a nearby fictional area is preparing mobility-assisted evacuation.", "Alerte d'évacuation : un secteur fictif voisin prépare une évacuation avec aide à la mobilité."],
+  off3: ["Reception centre: open with backup power and a medication fridge (example).", "Centre d'accueil : ouvert avec alimentation de secours et réfrigérateur à médicaments (exemple)."],
+  off4: ["Air quality: heavy smoke; people with asthma or heart or lung conditions are at higher risk.", "Qualité de l'air : fumée épaisse; les personnes souffrant d'asthme ou de maladies cardiaques ou pulmonaires sont plus à risque."],
+  liveFeeds: ["Live feeds = future work.", "Flux en direct = travaux futurs."],
+  liveFeedsNote: ["Do not use this mock information for emergency decisions; follow real official alerts and local authorities.", "N'utilisez pas ces renseignements fictifs pour des décisions d'urgence; suivez les vraies alertes officielles et les autorités locales."],
+  offline: ["Offline use", "Utilisation hors ligne"],
+  offlineText: ["This file works offline once opened. The street map switches to a simple offline view, and the queue simulates sending on reconnect. Entries are lost when you reload or close the tab.", "Une fois ouvert, ce fichier fonctionne hors ligne. La carte routière passe à une vue simple et la file simule l'envoi au retour en ligne. Les saisies sont perdues si vous rechargez ou fermez l'onglet."],
+  hub: ["Local hub idea (future)", "Idée de relais local (futur)"],
+  hubText: ["Future idea: a volunteer could host a local Wi-Fi hub so nearby phones share requests and offers without internet. This screen does not connect to any device or create a network.", "Idée future : un bénévole pourrait héberger un relais Wi-Fi local pour que les téléphones à proximité partagent demandes et offres sans Internet. Cet écran ne se connecte à aucun appareil et ne crée aucun réseau."],
+  privacy: ["Privacy", "Confidentialité"],
+  privacyShort: ["Demo only: use fictional names, contact details, and posts. There is no backend or automatic messaging. Share lets you pass a request, which may include a map link, to another app.", "Démo seulement : utilisez des noms, coordonnées et messages fictifs. Il n'y a ni serveur ni messagerie automatique. Le bouton Partager permet de transmettre une demande à une autre application, parfois avec un lien vers la carte."],
+  printTitle: ["QuickResponse checklist", "Liste QuickResponse"],
+  printNote: ["MOCK / EXAMPLE demo. Follow actual official alerts and local authorities.", "Démo FICTIVE / EXEMPLE. Suivez les vraies alertes officielles et les autorités locales."],
+  printEnd: ["Check official evacuation instructions and prepare essential supplies.", "Consultez les consignes d'évacuation officielles et préparez l'essentiel."]
+};
+const t = (key) => (T[key] ? T[key][lang === "fr" ? 1 : 0] : key);
+Object.assign(T, {
+  kpiTotal: ["Requests & offers", "Demandes et offres"],
+  kpiUrgent: ["Flagged urgent", "Signalées urgentes"],
+  kpiMerged: ["Duplicate posts merged", "Doublons fusionnés"],
+  kpiMatched: ["Matches ready", "Jumelages prêts"],
+  mapTitle: ["Relief map: needs and nearby offers", "Carte d'aide : besoins et offres à proximité"],
+  mapDesc: ["Example posts are placed near your location (or the demo town). Posts that name a real town are pinned there. Locations are approximate.", "Les messages exemples sont placés près de votre position (ou de la ville de démo). Les messages qui nomment une vraie ville y sont épinglés. Les positions sont approximatives."],
+  showLines: ["Show match lines", "Afficher les liens"],
+  recentre: ["⌖ Recentre", "⌖ Recentrer"],
+  useGps: ["📍 My location", "📍 Ma position"],
+  lgUrgent: ["Urgent need", "Besoin urgent"],
+  lgNeed: ["Need", "Besoin"],
+  lgOffer: ["Relief offer (unverified)", "Offre d'aide (non vérifiée)"],
+  lgClaimed: ["Responder claimed (simulated)", "Pris en charge (simulé)"],
+  lgYou: ["You (this device)", "Vous (cet appareil)"],
+  lgLine: ["Possible match", "Jumelage possible"],
+  selPin: ["Selected pin:", "Repère choisi :"],
+  inspHint: ["Tap a pin to see its posts.", "Touchez un repère pour voir ses messages."],
+  jump: ["Jump to card ↓", "Aller à la fiche ↓"],
+  mapCredit: ["Town coordinates: GeoNames, Open Government Licence – Canada (approximate). Street map: © OpenStreetMap contributors; Humanitarian style by HOT, hosted by OpenStreetMap France. It needs internet and downloads images for the area shown; the offline view does not.", "Coordonnées des villes : GeoNames, Licence du gouvernement ouvert – Canada (approximatives). Carte routière : © contributeurs OpenStreetMap; style humanitaire de HOT, hébergé par OpenStreetMap France. Elle nécessite Internet et télécharge les images de la zone affichée; la vue hors ligne, non."],
+  ingestTitle: ["Social & SMS post parser (demo)", "Analyseur de messages sociaux et SMS (démo)"],
+  ingestDesc: ["Paste a public post or text message (use made-up examples, not real people's details). Simple keyword rules guess the need or offer, the category, urgency, language, and any named town, then merge repeats of the same need from the same place. Rules can be wrong, so unsure cases are flagged for a person to review.", "Collez un message public ou un texto (utilisez des exemples inventés, pas les détails de vraies personnes). De simples règles de mots-clés devinent s'il s'agit d'un besoin ou d'une offre, la catégorie, l'urgence, la langue et toute ville nommée, puis fusionnent les répétitions d'un même besoin au même endroit. Les règles peuvent se tromper : les cas incertains sont signalés pour vérification par une personne."],
+  channelLbl: ["Channel:", "Canal :"],
+  ingestBtn: ["Add post", "Ajouter le message"],
+  ingestPh: ["e.g., Need insulin and a fridge, power is out in Hinton", "ex. : Besoin d'insuline et d'un frigo, panne de courant à Hinton"],
+  presetsLbl: ["Try an example:", "Essayez un exemple :"],
+  preset1: ["1. Same oxygen plea again (SMS) → merges", "1. Même appel pour l'oxygène (SMS) → fusion"],
+  preset2: ["2. Punjabi + English insulin plea, no location → review", "2. Appel pendjabi + anglais pour de l'insuline, sans lieu → à vérifier"],
+  preset3: ["3. Generator offer (Reddit) → new match", "3. Offre de génératrice (Reddit) → nouveau jumelage"],
+  preset4: ["4. Ride needed from Hinton → no nearby offer", "4. Transport demandé depuis Hinton → aucune offre proche"],
+  dashboard: ["Matches: need ↔ nearby offer", "Jumelages : besoin ↔ offre proche"],
+  matchDesc: ["Same category, within 10 km, urgent first, nearest first. Claiming is simulated: nothing is sent.", "Même catégorie, à moins de 10 km, urgents d'abord, plus proches d'abord. La prise en charge est simulée : rien n'est envoyé."],
+  feed: ["All posts (merged)", "Tous les messages (fusionnés)"],
+  fAll: ["All", "Tous"],
+  fUrgent: ["Urgent", "Urgents"],
+  fMerged: ["Merged", "Fusionnés"],
+  fReview: ["Needs review", "À vérifier"],
+  fNeed: ["Needs", "Besoins"],
+  fOffer: ["Offers", "Offres"],
+  feedDesc: ["Example posts from different channels, grouped into one card per need or offer. Not verified.", "Messages exemples de différents canaux, regroupés en une fiche par besoin ou offre. Non vérifiés."],
+  report: ["Check-ins", "Bilans"],
+  reportDesc: ["Check-ins from Quick Intake (this device) and examples. People nobody can reach need an in-person wellness check.", "Bilans de la saisie rapide (cet appareil) et exemples. Les personnes injoignables ont besoin d'une visite de vérification en personne."]
+});
+
+const CATEGORIES = [
+  { id: "medical-power", icon: "🔋", en: "Power for medical devices", fr: "Électricité pour appareils médicaux", clinical: true, re: "oxygen|\\bo2\\b|cpap|concentrator|ventilator|battery|generator|power|ਆਕਸੀਜਨ|oxygène" },
+  { id: "cold-meds", icon: "❄️", en: "Cold medication (insulin)", fr: "Médicament au froid (insuline)", clinical: true, re: "insulin|epipen|refrigerat|réfrig|fridge|cold.?chain|meds|medication|ਇਨਸੁਲਿਨ|insuline|médicament" },
+  { id: "accessible-ride", icon: "🚑", en: "Ride / accessible transport", fr: "Transport / transport adapté", re: "wheelchair|dialysis|ambulance|accessible|\\brides?\\b|\\bcars?\\b|vehicle|transport|evacuat|voiture|ਗੱਡੀ" },
+  { id: "clean-air", icon: "😷", en: "Clean air / masks / inhaler", fr: "Air pur / masques / inhalateur", re: "mask|n95|inhaler|asthma|smoke|clean air|air purifier|hepa|respirat|masque|inhalateur" },
+  { id: "shelter", icon: "🏠", en: "Shelter / place to stay", fr: "Hébergement", re: "shelter|\\brooms?\\b|\\bbeds?\\b|\\bcots?\\b|housing|place to stay|abri|hébergement" },
+  { id: "water-food", icon: "💧", en: "Water / food", fr: "Eau / nourriture", re: "water|food|meals|formula|eau|nourriture|ਪਾਣੀ|ਭੋਜਨ" },
+  { id: "translation", icon: "🗣️", en: "Translation", fr: "Traduction", re: "translation|translate|interpreter|punjabi|spanish|french|traduction|interprète|ਅਨੁਵਾਦ" },
+  { id: "general", icon: "❔", en: "General / unclear", fr: "Général / incertain", re: "" }
+];
+CATEGORIES.forEach((c) => { c.rx = c.re ? new RegExp(c.re, "gi") : null; });
+const TILE_CATS = CATEGORIES.filter((c) => c.rx);
+const catById = (id) => CATEGORIES.find((c) => c.id === id) || CATEGORIES[CATEGORIES.length - 1];
+const catLabel = (id) => { const c = catById(id); return lang === "fr" ? c.fr : c.en; };
+
+const STATUSES = [
+  { id: "safe", icon: "✅", en: "Safe", fr: "En sécurité" },
+  { id: "needs-help", icon: "🆘", en: "Needs help", fr: "A besoin d'aide" },
+  { id: "cant-reach", icon: "❓", en: "Can't reach", fr: "Injoignable" }
+];
+const statusById = (id) => STATUSES.find((s) => s.id === id) || STATUSES[0];
+
+const OFFER_RE = /\b(offer|offers|offering|have|available|can drive|can give|open now|ready to drop)\b|ਪੇਸ਼ਕਸ਼/i;
+const NEED_RE = /\b(need|needs|needed|out of|without|besoin)\b|ਲੋੜ/i;
+const URGENT_RE = /10%|12%|battery|dialysis|asap|urgent|immediately|severe|trapped|stranded|ਤੁਰੰਤ/i;
+const NOTES = [
+  { re: /10%|12%|battery|oxygen|\bo2\b|cpap|concentrator/i, en: "Power-dependent O₂ / low battery", fr: "O₂ dépendant de l'électricité / batterie faible" },
+  { re: /insulin|fridge|refrigerat|réfrig|ਇਨਸੁਲਿਨ/i, en: "Cold-chain medication", fr: "Médicament réfrigéré" },
+  { re: /wheelchair|dialysis/i, en: "Mobility / dialysis transport", fr: "Mobilité / transport pour dialyse" },
+  { re: /asthma|inhaler|copd/i, en: "Respiratory risk (smoke)", fr: "Risque respiratoire (fumée)" }
+];
+const noteLabel = (i) => (i >= 0 && NOTES[i] ? (lang === "fr" ? NOTES[i].fr : NOTES[i].en) : "");
+const LANGS = {
+  pa: ["ਪੰਜਾਬੀ (Punjabi)", "ਪੰਜਾਬੀ (pendjabi)"],
+  es: ["Español (Spanish)", "Español (espagnol)"],
+  fr: ["Français (French)", "Français"],
+  en: ["English", "Anglais"]
+};
+const langLabel = (code) => (LANGS[code] || LANGS.en)[lang === "fr" ? 1 : 0];
+
+function detectLang(text) {
+  if (/[\u0A00-\u0A7F]/.test(text)) return "pa";
+  if (/\b(necesito|ayuda|insulina|ox[ií]geno)\b/i.test(text)) return "es";
+  if (/\b(besoin|urgente|abri|eau|nourriture|insuline)\b/i.test(text)) return "fr";
+  return "en";
+}
+
+const TOWNS = [
+  ["Hinton", 53.41111, -117.56278], ["Edmonton", 53.53444, -113.49028], ["Jasper", 52.89306, -118.17222],
+  ["Edson", 53.58361, -116.43278], ["Fort McMurray", 56.69639, -111.36083], ["West Kelowna", 49.82972, -119.62833],
+  ["Kelowna", 49.88806, -119.49556], ["Calgary", 51.04583, -114.0575], ["Grande Prairie", 55.17083, -118.79611],
+  ["Whitecourt", 54.14111, -115.68417], ["Slave Lake", 55.28222, -114.77028], ["Grande Cache", 53.88806, -119.11861],
+  ["Brule", 53.28306, -117.86833, "Brule|Brûlé"], ["Cadomin", 53.02917, -117.32667], ["Drayton Valley", 53.22417, -114.98083],
+  ["Red Deer", 52.26861, -113.81028], ["Peace River", 56.23583, -117.29861], ["Lac La Biche", 54.77028, -111.97917],
+  ["Fort Chipewyan", 58.71444, -111.15833], ["Kamloops", 50.67583, -120.33944], ["Vernon", 50.26556, -119.27139],
+  ["Penticton", 49.50083, -119.59389], ["La Ronge", 55.11789, -105.29053], ["Prince George", 53.91306, -122.74528]
+].map(([name, lat, lon, pat]) => ({
+  name, lat, lon,
+  rx: new RegExp("(^|[^\\p{L}])(" + (pat || name.replace(/ /g, "\\s+")) + ")(?=$|[^\\p{L}])", "iu")
+}));
+function findTown(text) {
+  const hit = TOWNS.find((tw) => tw.rx.test(text));
+  return hit ? { lat: hit.lat, lon: hit.lon, place: hit.name } : null;
+}
+
+function parsePost(text) {
+  const scores = TILE_CATS.map((c) => ({ id: c.id, n: (String(text).match(c.rx) || []).length }));
+  let best = null;
+  scores.forEach((s) => { if (s.n > 0 && (!best || s.n > best.n)) best = s; });
+  const category = best ? best.id : "general";
+  const type = OFFER_RE.test(text) && !NEED_RE.test(text) ? "offer" : "need";
+  const urgent = type === "need" && (!!catById(category).clinical || URGENT_RE.test(text));
+  const note = type === "need" ? NOTES.findIndex((n) => n.re.test(text)) : -1;
+  return {
+    type, category, urgent, note,
+    also: scores.filter((s) => s.n > 0 && s.id !== category).map((s) => s.id),
+    lang: detectLang(text),
+    town: findTown(text)
+  };
+}
+
+const PLACES = {
+  jasper: { lat: 52.89306, lon: -118.17222, name: "Jasper" },
+  edson: { lat: 53.58361, lon: -116.43278, name: "Edson" },
+  fortmcmurray: { lat: 56.69639, lon: -111.36083, name: "Fort McMurray" },
+  kelowna: { lat: 49.88806, lon: -119.49556, name: "Kelowna" }
+};
+
+const toRad = (d) => (d * Math.PI) / 180;
+function distanceKm(a, b) {
+  const dLat = toRad(b.lat - a.lat);
+  const dLon = toRad(b.lon - a.lon);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(a.lat)) * Math.cos(toRad(b.lat)) * Math.sin(dLon / 2) ** 2;
+  return 12742 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+function directionOf(from, to) {
+  const dy = to.lat - from.lat;
+  const dx = (to.lon - from.lon) * Math.cos(toRad((from.lat + to.lat) / 2));
+  if (Math.abs(dx) < 1e-9 && Math.abs(dy) < 1e-9) return "";
+  const deg = ((Math.atan2(dx, dy) * 180) / Math.PI + 360) % 360;
+  const names = lang === "fr" ? ["N", "NE", "E", "SE", "S", "SO", "O", "NO"] : ["N", "NE", "E", "SE", "S", "SW", "W", "NW"];
+  return names[Math.round(deg / 45) % 8];
+}
+function placeAt(offset, c) {
+  return { lat: c.lat + offset[1] / 111, lon: c.lon + offset[0] / (111 * Math.cos(toRad(c.lat))) };
+}
+const fmtKm = (km) => (km < 0.05 ? tr("here", "ici") : "≈" + (km < 10 ? km.toFixed(1) : Math.round(km)) + " km");
+
+const fallbackPoint = { lat: 53.5461, lon: -113.4938, demo: true };
+let me = null;
+let locating = false;
+let locSeq = 0;
+let locTimer = null;
+const locWaiters = [];
+const centre = () => me || fallbackPoint;
+
+let tickets = [];
+let nextId = 101;
+const ownEntries = [];
+const checkins = [];
+const MOCK_CHECKINS = [{ offset: [2.2, 3.0], status: "cant-reach", letter: "Y" }, { offset: [-3.5, -1.8], status: "cant-reach", letter: "Z" }];
+const resolvedIds = new Set();
+const isResolved = (id) => resolvedIds.has(id);
+const liveTickets = () => tickets.filter((tk) => !resolvedIds.has(tk.id));
+const notifications = [];
+const dispatchedMatchIds = new Set();
+let selectedNodeId = null;
+let feedFilter = "all";
+let pendingPreset = null;
+let currentChannel = "SMS / WhatsApp";
+let dashboardVisible = false;
+let needsReframe = true;
+const simple = { need: new Set(), help: new Set(), status: null, kind: null, showAll: false, checkMsg: null };
+
+function setLocText() {
+  let txt;
+  if (locating) txt = tr("Finding your location…", "Recherche de votre position…");
+  else if (!me) txt = tr("Tap to share your location", "Touchez pour partager votre position");
+  else if (me.place) txt = tr("Demo location: " + me.place + " · tap to use GPS", "Position exemple : " + me.place + " · touchez pour utiliser le GPS");
+  else if (me.denied) txt = tr("Using an example location (access off). Tap to retry", "Position exemple utilisée (accès refusé). Touchez pour réessayer");
+  else txt = tr("Location found · used for nearby matches", "Position trouvée · utilisée pour les jumelages à proximité");
+  document.querySelectorAll(".loc-text").forEach((el) => { el.textContent = txt; });
+}
+function youLabel() {
+  if (!me) return tr("Example centre: Edmonton (no location shared)", "Centre exemple : Edmonton (aucune position partagée)");
+  if (me.place) return tr("Demo location: ", "Position exemple : ") + me.place;
+  if (me.denied) return tr("Example location (location access off)", "Position exemple (accès à la position désactivé)");
+  return tr("You (this device)", "Vous (cet appareil)");
+}
+function flushWaiters() {
+  locWaiters.splice(0).forEach((fn) => { try { fn(); } catch (err) { console.error(err); } });
+}
+function syncPlaceButtons() {
+  document.querySelectorAll(".place-btn").forEach((b) => b.setAttribute("aria-pressed", String(!!(me && me.placeKey === b.getAttribute("data-place")))));
+}
+function applyLocation(pt) {
+  me = pt;
+  needsReframe = true;
+  setLocText();
+  syncPlaceButtons();
+  if (simple.kind && !$("view-result").hidden) renderResults(false);
+  renderDashboard(true);
+}
+function getLocation(cb, force) {
+  if (cb) locWaiters.push(cb);
+  if (locating) return;
+  if (me && !force) { flushWaiters(); return; }
+  const seq = ++locSeq;
+  let settled = false;
+  locating = true;
+  setLocText();
+  const finish = (pt, isReal) => {
+    if (seq !== locSeq) return;
+    if (settled) { if (isReal) applyLocation(pt); return; }
+    settled = true;
+    clearTimeout(locTimer);
+    locating = false;
+    applyLocation(pt);
+    flushWaiters();
+  };
+  const fail = () => finish(me && me.place ? me : Object.assign({}, fallbackPoint, { denied: true }), false);
+  locTimer = setTimeout(fail, 10000);
+  try {
+    if (!navigator.geolocation) { fail(); return; }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => finish({ lat: pos.coords.latitude, lon: pos.coords.longitude }, true),
+      fail,
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 }
+    );
+  } catch (err) { fail(); }
+}
+function usePlace(key) {
+  const p = PLACES[key];
+  if (!p) return;
+  locSeq++;
+  locating = false;
+  clearTimeout(locTimer);
+  applyLocation({ lat: p.lat, lon: p.lon, demo: true, place: p.name, placeKey: key });
+  flushWaiters();
+}
+
+function ticketPoint(tk) {
+  if (tk.abs) return tk.abs;
+  if (tk.offset) return placeAt(tk.offset, centre());
+  return null;
+}
+const ticketNum = (id) => parseInt(String(id).replace(/\D/g, ""), 10) || 101;
+const mockName = (id) => {
+  const letter = String.fromCharCode(65 + ((ticketNum(id) - 101) % 26 + 26) % 26);
+  return tr("Example Person " + letter + " (mock name)", "Personne exemple " + letter + " (nom fictif)");
+};
+const notesCompatible = (a, b) => a === b || a < 0 || b < 0;
+
+function findDuplicate(p, point) {
+  if (p.category === "general") return null;
+  const cands = liveTickets().filter((tk) => tk.type === p.type && tk.category === p.category).map((tk) => {
+    const q = ticketPoint(tk);
+    return { ticket: tk, km: point && q ? distanceKm(point, q) : null };
+  });
+  if (!cands.length) return null;
+  const located = cands.filter((c) => c.km != null).sort((a, b) => a.km - b.km);
+  const near = located[0];
+  if (near && near.km <= 0.5 && notesCompatible(near.ticket.note, p.note)) return { merge: true, ticket: near.ticket, km: near.km };
+  const kmOf = (c) => (c.km == null ? Infinity : c.km);
+  cands.sort((a, b) => ((a.ticket.reviewOf ? 1 : 0) - (b.ticket.reviewOf ? 1 : 0)) || (kmOf(a) - kmOf(b)));
+  const best = cands[0];
+  if (best.km == null || best.km <= 3) return { merge: false, ticket: best.ticket, km: best.km };
+  return null;
+}
+
+function addAlso(tk, list) {
+  list.forEach((a) => { if (a !== tk.category && !tk.also.includes(a)) tk.also.push(a); });
+}
+function ingestPost(text, channel, pin) {
+  const p = parsePost(text);
+  const loc = pin ? { offset: pin.slice() } : (p.town ? { abs: p.town } : null);
+  const point = loc ? (loc.abs || placeAt(loc.offset, centre())) : null;
+  const source = { channel, text, lang: p.lang };
+  const dup = findDuplicate(p, point);
+  if (dup && dup.merge) {
+    const tk = dup.ticket;
+    source.reason = { km: dup.km };
+    tk.sources.push(source);
+    if (p.urgent) tk.urgent = true;
+    if (tk.note < 0 && p.note >= 0) tk.note = p.note;
+    addAlso(tk, p.also);
+    if (!isOnline()) tk.queued = true;
+    return { kind: "merged", ticket: tk, km: dup.km };
+  }
+  const tk = {
+    id: "T-" + nextId++,
+    type: p.type, category: p.category, urgent: p.urgent, note: p.note, also: p.also.slice(),
+    offset: loc && loc.offset ? loc.offset : null,
+    abs: loc && loc.abs ? loc.abs : null,
+    sources: [source],
+    reviewOf: dup ? dup.ticket.id : null,
+    reviewKm: dup ? dup.km : null,
+    queued: !isOnline()
+  };
+  tickets.unshift(tk);
+  return { kind: dup ? "review" : "new", ticket: tk, point };
+}
+
+const SEEDS = [
+  ["Facebook Group", "My 79yo dad is out of oxygen backup power, portable concentrator at 12% battery!", [1.2, 2.1]],
+  ["X / Twitter", "URGENT: senior stranded without O2 battery power, please help!", [1.3, 2.0]],
+  ["SMS / WhatsApp", "Need wheelchair accessible van for dialysis patient evacuating ASAP.", [-3.3, 1.9]],
+  ["Reddit", "Severe asthma flare-up from smoke, trapped without inhaler or N95 masks.", [-1.1, -2.6]],
+  ["SMS / WhatsApp", "Besoin d'insuline réfrigérée et d'un abri, urgent.", [0.6, -1.4]],
+  ["SMS / WhatsApp", "ਬਜ਼ੁਰਗਾਂ ਲਈ ਪੰਜਾਬੀ ਮੈਡੀਕਲ ਅਨੁਵਾਦ (Punjabi medical translation) needed at the clinic.", [0.4, 1.3]],
+  ["Nextdoor", "Offering a backup battery power station for medical evacuees who use CPAP or oxygen.", [-2.0, 0.8]],
+  ["Facebook Group", "Volunteer with wheelchair-accessible minivan available all afternoon.", [-2.8, 1.4]],
+  ["X / Twitter", "Have sealed boxes of N95 masks and a HEPA air purifier ready to drop off nearby.", [2.4, -0.7]],
+  ["Facebook Group", "Community clinic has medical fridge space for insulin & cots open now.", [3.1, 1.0]],
+  ["Facebook Group", "Family of 5 with a dog needs a place to stay tonight, hotels are full.", [-1.6, 3.4]],
+  ["Nextdoor", "Spare room with 2 beds available for evacuees, pets welcome.", [-0.9, 2.7]],
+  ["SMS / WhatsApp", "We need drinking water and baby formula at the reception centre.", [2.7, -1.9]],
+  ["Facebook Group", "Offering bottled water and hot meals at the community hall.", [1.9, -2.4]]
+];
+function seed() {
+  SEEDS.forEach(([ch, text, off]) => ingestPost(text, ch, off));
+  tickets.reverse();
+  tickets.forEach((tk) => { tk.queued = false; });
+}
+
+function reviewMerge(rid) {
+  const r = tickets.find((x) => x.id === rid);
+  if (!r || !r.reviewOf) return;
+  const target = tickets.find((x) => x.id === r.reviewOf);
+  if (!target) { r.reviewOf = null; renderDashboard(false); return; }
+  r.sources.forEach((s, i) => { if (i === 0 || !s.reason) s.reason = { confirmed: true }; target.sources.push(s); });
+  if (r.urgent) target.urgent = true;
+  if (target.note < 0 && r.note >= 0) target.note = r.note;
+  if (!target.offset && !target.abs) { target.offset = r.offset; target.abs = r.abs; }
+  addAlso(target, r.also);
+  tickets = tickets.filter((x) => x !== r);
+  tickets.forEach((x) => { if (x.reviewOf === rid) x.reviewOf = target.id; });
+  if (selectedNodeId === rid) selectedNodeId = target.id;
+  $("feed-status").textContent = tr(
+    "Merged " + rid + " into " + target.id + " after review; " + target.id + " now has " + target.sources.length + " posts.",
+    rid + " fusionné avec " + target.id + " après vérification; " + target.id + " compte maintenant " + target.sources.length + " messages."
+  );
+  renderDashboard(false);
+}
+function reviewKeep(rid) {
+  const r = tickets.find((x) => x.id === rid);
+  if (!r) return;
+  r.reviewOf = null;
+  r.reviewKm = null;
+  $("feed-status").textContent = tr("Kept " + rid + " as a separate post.", rid + " conservé comme message distinct.");
+  renderDashboard(false);
+}
+
+const fmtDist = (km) => (km < 1 ? "≈" + Math.max(10, Math.round(km * 100) * 10) + " m" : "≈" + km.toFixed(1) + " km");
+const clip = (s, n) => { s = String(s); return s.length > n ? s.slice(0, n - 1) + "…" : s; };
+const idName = (id) => {
+  if (String(id).indexOf("YOU-need") === 0) return tr("You (your need)", "Vous (votre besoin)");
+  if (String(id).indexOf("YOU-offer") === 0) return tr("You (your offer)", "Vous (votre offre)");
+  return String(id);
+};
+const typeLabel = (tk) => (tk.type === "need" ? (tk.urgent ? tr("URGENT NEED", "BESOIN URGENT") : tr("NEED", "BESOIN")) : tr("OFFER (unverified)", "OFFRE (non vérifiée)"));
+const whereText = (from, pt) => (fmtKm(distanceKm(from, pt)) + " " + directionOf(from, pt)).trim();
+
+const queuedTag = () => `<span class="tag queued-tag">⏳ ${safeValue(tr("Will send when back online (simulated)", "Sera envoyé au retour en ligne (simulé)"))}</span>`;
+const shareBtn = (id) => `<button type="button" class="share-btn" data-share="${safeValue(id)}">${safeValue(tr("📤 Share with someone who can help", "📤 Partager avec quelqu'un qui peut aider"))}</button>`;
+const resolveBtn = (id) => `<button type="button" class="resolve-btn" data-resolve="${safeValue(id)}">${safeValue(tr("✓ Mark resolved", "✓ Marquer comme réglé"))}</button>`;
+
+function allNodes() {
+  const c = centre();
+  const nodes = liveTickets().map((tk) => ({ id: tk.id, tk, own: false, type: tk.type, category: tk.category, urgent: tk.type === "need" && tk.urgent, point: ticketPoint(tk) }));
+  ownEntries.forEach((o) => nodes.push({ id: "YOU-" + o.type + "-" + o.category, own: true, type: o.type, category: o.category, urgent: o.type === "need" && !!catById(o.category).clinical, point: { lat: c.lat, lon: c.lon } }));
+  return nodes;
+}
+const claimedNeedSet = () => new Set([...dispatchedMatchIds].map((id) => id.split("__")[0]));
+function computeMatches() {
+  const nodes = allNodes();
+  const usable = (n) => n.point && n.category !== "general";
+  const offers = nodes.filter((n) => n.type === "offer" && usable(n));
+  const pairs = [];
+  nodes.filter((n) => n.type === "need" && usable(n)).forEach((nd) => {
+    offers.filter((of) => of.category === nd.category && !(nd.own && of.own))
+      .map((of) => ({ offer: of, km: distanceKm(nd.point, of.point) }))
+      .filter((x) => x.km <= 10)
+      .sort((a, b) => a.km - b.km)
+      .slice(0, 2)
+      .forEach((x) => pairs.push({ id: nd.id + "__" + x.offer.id, need: nd, offer: x.offer, km: x.km }));
+  });
+  pairs.sort((a, b) => (Number(b.need.urgent) - Number(a.need.urgent)) || (a.km - b.km));
+  const matched = new Set(pairs.map((p) => p.need.id));
+  return { nodes, pairs, unmatched: nodes.filter((n) => n.type === "need" && !matched.has(n.id)) };
+}
+
+function renderKpis(data) {
+  const claimed = claimedNeedSet();
+  const urgent = data.nodes.filter((n) => n.type === "need" && n.urgent).length + checkins.filter((ci) => ci.status === "needs-help").length;
+  $("kpi-total").textContent = String(data.nodes.length);
+  $("kpi-urgent").textContent = String(urgent);
+  $("kpi-merged").textContent = String(liveTickets().reduce((s, tk) => s + tk.sources.length - 1, 0));
+  $("kpi-matched").textContent = String(data.pairs.filter((p) => !claimed.has(p.need.id)).length);
+  const badge = $("tab-urgent-badge");
+  badge.textContent = urgent ? urgent + " " + tr("urgent", urgent === 1 ? "urgent" : "urgents") : "";
+  badge.toggleAttribute("hidden", !urgent);
+}
+
+const firstText = (n) => (n.tk ? n.tk.sources[0].text : tr("Entered in Quick Intake on this device", "Saisi dans la saisie rapide sur cet appareil"));
+function renderMatches(data) {
+  const claimed = claimedNeedSet();
+  const html = data.pairs.map((p) => {
+    const c = catById(p.need.category);
+    let action;
+    if (dispatchedMatchIds.has(p.id)) action = `<span class="tag dispatched-tag">${safeValue(tr("✓ Claimed (simulated)", "✓ Pris en charge (simulé)"))}</span>` + resolveBtn(p.need.id);
+    else if (claimed.has(p.need.id)) action = `<button type="button" class="dispatch-btn" disabled>${safeValue(tr("Already claimed", "Déjà pris en charge"))}</button>`;
+    else action = `<button type="button" class="dispatch-btn" data-match-id="${safeValue(p.id)}">${safeValue(tr("Claim (simulated)", "Prendre en charge (simulé)"))}</button>`;
+    return `<article class="card"><div class="card-header"><strong>${c.icon} ${safeValue(idName(p.need.id))} ↔ ${safeValue(idName(p.offer.id))}</strong>${p.need.urgent ? `<span class="tag urgent">URGENT</span>` : ""}</div>` +
+      `<p>${safeValue(catLabel(p.need.category))} · ${safeValue(tr(fmtDist(p.km) + " apart", "à " + fmtDist(p.km)))}</p>` +
+      `<p class="muted">${safeValue(tr("Need: ", "Besoin : "))}“${safeValue(clip(firstText(p.need), 90))}”<br>${safeValue(tr("Offer: ", "Offre : "))}“${safeValue(clip(firstText(p.offer), 90))}”</p>` +
+      `<div class="tags">${action}</div></article>`;
+  }).join("");
+  $("matches").innerHTML = html || `<p class="muted">${safeValue(tr("No matches within 10 km yet.", "Aucun jumelage à moins de 10 km pour l'instant."))}</p>`;
+  const n = data.unmatched.length;
+  const ids = data.unmatched.map((u) => idName(u.id) + (u.point ? "" : tr(": location missing", " : lieu manquant"))).join(", ");
+  $("unmatched").textContent = n
+    ? tr("Equity gap: " + n + (n === 1 ? " need has" : " needs have") + " no offer within 10 km (" + ids + "). Someone should reach out directly.",
+      "Écart d'équité : " + n + (n === 1 ? " besoin n'a" : " besoins n'ont") + " aucune offre à moins de 10 km (" + ids + "). Quelqu'un devrait communiquer directement avec ces personnes.")
+    : tr("Every need has an offer within 10 km.", "Chaque besoin a une offre à moins de 10 km.");
+}
+
+function feedMatches(tk) {
+  if (resolvedIds.has(tk.id)) return feedFilter === "all";
+  switch (feedFilter) {
+    case "urgent": return tk.type === "need" && tk.urgent;
+    case "merged": return tk.sources.length > 1;
+    case "review": return !!tk.reviewOf || !ticketPoint(tk) || tk.category === "general";
+    case "need": return tk.type === "need";
+    case "offer": return tk.type === "offer";
+    default: return true;
+  }
+}
+function sourceReason(s) {
+  if (!s.reason) return "";
+  if (s.reason.confirmed) return tr("merged after a person reviewed it", "fusionné après vérification par une personne");
+  return tr("same need, same place " + fmtDist(s.reason.km) + " apart", "même besoin, même endroit, à " + fmtDist(s.reason.km));
+}
+function ticketCard(tk, claimed) {
+  const c = catById(tk.category);
+  const pt = ticketPoint(tk);
+  const ctr = centre();
+  const tags = [...new Set(tk.sources.map((s) => s.channel))].map((ch) => `<span class="tag channel-tag">${safeValue(ch)}</span>`);
+  if (tk.sources.length > 1) tags.push(`<span class="tag merged-tag">${safeValue(tr("Merged " + tk.sources.length + " posts", tk.sources.length + " messages fusionnés"))}</span>`);
+  if (pt) tags.push(`<span class="tag">📍 ${safeValue(whereText(ctr, pt) + (tk.abs ? " · " + tk.abs.place + tr(" (named in post)", " (nommée dans le message)") : ""))}</span>`);
+  else tags.push(`<span class="tag missing-tag">${safeValue(tr("Location missing: not on map or matched", "Lieu manquant : absent de la carte et des jumelages"))}</span>`);
+  [...new Set(tk.sources.map((s) => s.lang))].filter((l) => l !== "en").forEach((l) => tags.push(`<span class="tag">🗣 ${safeValue(langLabel(l))}</span>`));
+  if (tk.note >= 0) tags.push(`<span class="tag">⚕ ${safeValue(noteLabel(tk.note))}</span>`);
+  if (claimed.has(tk.id)) tags.push(`<span class="tag dispatched-tag">${safeValue(tr("✓ Claimed (simulated)", "✓ Pris en charge (simulé)"))}</span>`);
+  if (tk.queued) tags.push(queuedTag());
+  tags.push(`<span class="tag">MOCK</span>`);
+  const body = tk.sources.length > 1
+    ? `<div class="raw-sources">${tk.sources.map((s, i) => `<div>${i + 1}. <strong>${safeValue(s.channel)}</strong>: “${safeValue(s.text)}”${s.reason ? ` · <em>${safeValue(sourceReason(s))}</em>` : ""}</div>`).join("")}</div>`
+    : `<p>“${safeValue(tk.sources[0].text)}”</p>`;
+  const also = tk.also.length ? `<p class="muted">${safeValue(tr("Also mentions: ", "Mentionne aussi : ") + tk.also.map(catLabel).join(", "))}</p>` : "";
+  let review = "";
+  if (tk.reviewOf) {
+    const why = tk.reviewKm == null ? tr("location missing", "lieu manquant") : tr(fmtDist(tk.reviewKm) + " apart", "à " + fmtDist(tk.reviewKm));
+    review = `<div class="review-actions"><span class="tag review-tag">⚠ ${safeValue(tr("Possible duplicate of " + tk.reviewOf + " (" + why + ")", "Doublon possible de " + tk.reviewOf + " (" + why + ")"))}</span>` +
+      `<button type="button" class="review-btn" data-review-merge="${safeValue(tk.id)}">${safeValue(tr("Merge into " + tk.reviewOf, "Fusionner avec " + tk.reviewOf))}</button>` +
+      `<button type="button" class="review-btn keep-btn" data-review-keep="${safeValue(tk.id)}">${safeValue(tr("Keep separate", "Garder séparé"))}</button></div>`;
+  } else if (tk.category === "general") {
+    review = `<div class="review-actions"><span class="tag review-tag">⚠ ${safeValue(tr("Category unclear: a person should read it", "Catégorie incertaine : une personne devrait le lire"))}</span></div>`;
+  }
+  if (resolvedIds.has(tk.id)) {
+    return `<article class="card resolved" id="ticket-card-${safeValue(tk.id)}"><div class="card-header"><strong>${c.icon} ${safeValue(tk.id)} · ${safeValue(catLabel(tk.category))}</strong>` +
+      `<span class="tag resolved-tag">${safeValue(tr("✓ Resolved", "✓ Réglé"))}</span></div><p>“${safeValue(clip(tk.sources[0].text, 90))}”</p>` +
+      `<div class="tags"><button type="button" class="resolve-btn" data-reopen="${safeValue(tk.id)}">${safeValue(tr("Reopen", "Rouvrir"))}</button></div></article>`;
+  }
+  const actions = (tk.type === "need" ? shareBtn(tk.id) : "") + resolveBtn(tk.id);
+  return `<article class="card" id="ticket-card-${safeValue(tk.id)}"><div class="card-header"><strong>${c.icon} ${safeValue(tk.id)} · ${safeValue(catLabel(tk.category))}</strong>` +
+    `<span class="tag${tk.type === "need" && tk.urgent ? " urgent" : ""}">${safeValue(typeLabel(tk))}</span></div>${body}${also}<div class="tags">${tags.join("")}</div>${review}<div class="card-actions">${actions}</div></article>`;
+}
+function renderFeed() {
+  const claimed = claimedNeedSet();
+  const list = tickets.filter(feedMatches);
+  $("feed").innerHTML = list.length ? list.map((tk) => ticketCard(tk, claimed)).join("") : `<p class="muted">${safeValue(tr("No posts match this filter.", "Aucun message ne correspond à ce filtre."))}</p>`;
+  document.querySelectorAll("#feed-filters [data-filter]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-filter") === feedFilter)));
+}
+
+function renderCheckins() {
+  const c = centre();
+  const own = checkins.slice().reverse().map((ci) => ({ status: ci.status, point: { lat: ci.lat, lon: ci.lon }, place: ci.place, name: ci.name, contact: ci.contact, queued: ci.queued }));
+  const all = own.concat(MOCK_CHECKINS.map((m) => ({ status: m.status, point: placeAt(m.offset, c), mock: true,
+    name: tr("Example Person " + m.letter + " (mock name)", "Personne exemple " + m.letter + " (nom fictif)"), contact: tr("example contact", "contact exemple") })));
+  const n = all.filter((x) => x.status === "cant-reach").length;
+  $("unreached").textContent = n
+    ? tr("Can't reach: " + n + (n === 1 ? " person needs" : " people need") + " an in-person wellness check.", "Injoignables : " + n + (n === 1 ? " personne a" : " personnes ont") + " besoin d'une visite de vérification en personne.")
+    : tr("Everyone has been reached.", "Tout le monde a été joint.");
+  $("reports-list").innerHTML = all.map((x) => {
+    const s = statusById(x.status);
+    const who = x.name ? `<p>👤 ${safeValue(x.name)}${x.contact ? " · ☎ " + safeValue(x.contact) : ""}</p>` : "";
+    return `<article class="card"><strong>${s.icon} ${safeValue(lang === "fr" ? s.fr : s.en)}</strong> · ${safeValue(whereText(c, x.point))}${x.place ? " · " + safeValue(x.place) : ""}${who}` +
+      `<div class="tags">${x.queued ? queuedTag() : ""}<span class="tag">${safeValue(x.mock ? "MOCK" : tr("This device", "Cet appareil"))}</span></div></article>`;
+  }).join("");
+}
+
+function renderInspector(data) {
+  data = data || computeMatches();
+  const title = $("inspector-title"), meta = $("inspector-meta"), jump = $("inspector-jump");
+  const c = centre();
+  if (selectedNodeId === "YOU") {
+    title.textContent = "★ " + youLabel();
+    const parts = [];
+    const needs = ownEntries.filter((o) => o.type === "need").map((o) => catLabel(o.category));
+    const offers = ownEntries.filter((o) => o.type === "offer").map((o) => catLabel(o.category));
+    if (needs.length) parts.push(tr("Your needs: ", "Vos besoins : ") + needs.join(", "));
+    if (offers.length) parts.push(tr("Your offers: ", "Vos offres : ") + offers.join(", "));
+    meta.textContent = parts.length ? parts.join(" · ") : tr("No entries yet. Use Quick Intake to add a need or offer.", "Aucune saisie pour l'instant. Utilisez la saisie rapide pour ajouter un besoin ou une offre.");
+    jump.toggleAttribute("hidden", true);
+    return;
+  }
+  const tk = selectedNodeId ? liveTickets().find((x) => x.id === selectedNodeId) : null;
+  if (!tk) {
+    selectedNodeId = null;
+    title.textContent = t("inspHint");
+    meta.textContent = "";
+    jump.toggleAttribute("hidden", true);
+    return;
+  }
+  const pt = ticketPoint(tk);
+  const n = tk.sources.length;
+  title.textContent = catById(tk.category).icon + " " + tk.id + " · " + catLabel(tk.category) + " · " + typeLabel(tk);
+  const parts = [tr(n + (n === 1 ? " post: " : " posts: "), n + (n === 1 ? " message : " : " messages : ")) + [...new Set(tk.sources.map((s) => s.channel))].join(", ")];
+  parts.push(pt ? "📍 " + whereText(c, pt) + (tk.abs ? " (" + tk.abs.place + ")" : "") : tr("Location missing", "Lieu manquant"));
+  const mine = data.pairs.filter((p) => p.need.id === tk.id || p.offer.id === tk.id).map((p) => idName(p.need.id === tk.id ? p.offer.id : p.need.id) + " (" + fmtDist(p.km) + ")");
+  parts.push(mine.length ? tr("Possible matches: ", "Jumelages possibles : ") + mine.join(", ") : tr("No match within 10 km", "Aucun jumelage à moins de 10 km"));
+  meta.textContent = parts.join(" · ");
+  jump.toggleAttribute("hidden", false);
+}
+function inspectNode(id, keyboard) {
+  selectedNodeId = id;
+  renderInspector();
+  renderMap(false);
+  if (keyboard) { const g = document.querySelector('#radar-map [data-node="' + id + '"]'); if (g && g.focus) g.focus(); }
+}
+function jumpToCard() {
+  if (!selectedNodeId || selectedNodeId === "YOU") return;
+  feedFilter = "all";
+  renderFeed();
+  const card = $("ticket-card-" + selectedNodeId);
+  if (!card) return;
+  try { card.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (err) { /* older browsers */ }
+  card.classList.add("highlighted");
+  card.setAttribute("tabindex", "-1");
+  try { card.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+  setTimeout(() => card.classList.remove("highlighted"), 2200);
+}
+
+/* ---------- Map: street map (Leaflet, loaded only when the dashboard opens) and offline radar ---------- */
+let leafletMap = null;
+let leafletLayer = null;
+let tileLayer = null;
+let tileErrors = 0;
+let tilesFailed = false;
+let leafletLoading = false;
+let leafletFailed = false;
+let leafletTimer = null;
+let forceRadarMode = false;
+let showVectors = true;
+const VIEW_KM = 50;
+const PIN_FILL = { urgent: "#b3261e", need: "#c85a17", offer: "#1d6940", dispatched: "#1f4e8c", you: "#6b3fa0" };
+const isTextOnly = () => document.body.classList.contains("text-only");
+const isOnline = () => navigator.onLine !== false;
+const streetMapReady = () => !!window.L && !leafletFailed && !tilesFailed && isOnline();
+const useRadar = () => forceRadarMode || !streetMapReady();
+
+function loadLeaflet() {
+  if (window.L || leafletLoading || leafletFailed || !isOnline() || isTextOnly()) return;
+  leafletLoading = true;
+  ["leaflet-css", "leaflet-js"].forEach((id) => { const old = $(id); if (old) old.remove(); });
+  const css = document.createElement("link");
+  css.id = "leaflet-css";
+  css.rel = "stylesheet";
+  css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+  css.integrity = "sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=";
+  css.crossOrigin = "";
+  document.head.appendChild(css);
+  const js = document.createElement("script");
+  js.id = "leaflet-js";
+  js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+  js.integrity = "sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=";
+  js.crossOrigin = "";
+  const done = (ok) => {
+    clearTimeout(leafletTimer);
+    leafletLoading = false;
+    leafletFailed = !(ok && window.L);
+    renderMap(false);
+  };
+  js.onload = () => done(true);
+  js.onerror = () => done(false);
+  // A hanging download must not leave the button stuck on "loading"; a late success still switches to the street map.
+  leafletTimer = setTimeout(() => {
+    if (!leafletLoading) return;
+    leafletLoading = false;
+    leafletFailed = true;
+    renderMap(false);
+  }, 15000);
+  document.head.appendChild(js);
+  updateMapModeButton();
+}
+
+function updateMapModeButton() {
+  const b = $("toggle-map-mode");
+  if (!b) return;
+  let label = tr("Offline view (street map unavailable)", "Vue hors ligne (carte routière indisponible)");
+  let usable = false;
+  if (isTextOnly()) label = tr("Offline view (text-only mode: map hidden)", "Vue hors ligne (mode texte seul : carte masquée)");
+  else if (streetMapReady()) { label = tr("Offline view", "Vue hors ligne"); usable = true; }
+  else if (leafletLoading) label = tr("Offline view (street map loading…)", "Vue hors ligne (chargement de la carte routière…)");
+  b.textContent = label;
+  b.disabled = !usable;
+  b.setAttribute("aria-pressed", String(usable ? forceRadarMode : true));
+}
+
+function pinKind(n, claimed) {
+  if (n.type === "offer") return "offer";
+  if (claimed.has(n.id)) return "dispatched";
+  return n.urgent ? "urgent" : "need";
+}
+function nodeLine(n, c, claimed) {
+  if (n.own) return idName(n.id) + " · " + catLabel(n.category) + " · " + tr("at your location", "à votre position");
+  let kind = typeLabel(n.tk);
+  if (claimed.has(n.id)) kind += tr(" · responder claimed (simulated)", " · pris en charge (simulé)");
+  const where = n.point ? whereText(c, n.point) + (n.tk.abs ? " · " + n.tk.abs.place : "") : tr("location missing", "lieu manquant");
+  return n.id + " · " + kind + " · " + catLabel(n.category) + " · " + where;
+}
+
+function renderMapText(data) {
+  const c = centre();
+  const claimed = claimedNeedSet();
+  const far = data.nodes.filter((n) => !n.own && n.point && distanceKm(c, n.point) > VIEW_KM);
+  let note = isTextOnly()
+    ? tr("Text-only mode: the map is listed as text below.", "Mode texte seul : la carte est présentée en texte ci-dessous.")
+    : tr("Tap any pin to see details.", "Touchez une épingle pour voir les détails.");
+  if (far.length && !isTextOnly()) {
+    note += " " + tr("More than 50 km away: ", "À plus de 50 km : ") +
+      far.map((n) => n.id + " (" + (n.tk.abs ? n.tk.abs.place + ", " : "") + whereText(c, n.point) + ")").join(", ");
+  }
+  $("map-status-note").textContent = note;
+  const located = data.nodes.filter((n) => n.point).sort((a, b) => distanceKm(c, a.point) - distanceKm(c, b.point));
+  const missing = data.nodes.filter((n) => !n.point);
+  $("text-only-map-summary").innerHTML =
+    `<p><strong>${safeValue(tr("Map as text", "Carte en texte"))}</strong> · ${safeValue(tr("Centre: ", "Centre : ") + youLabel())}</p>` +
+    (located.length
+      ? `<ul>${located.map((n) => `<li>${catById(n.category).icon} ${safeValue(nodeLine(n, c, claimed))}</li>`).join("")}</ul>`
+      : `<p>${safeValue(tr("No posts on the map yet.", "Aucun message sur la carte pour l'instant."))}</p>`) +
+    (missing.length
+      ? `<p>${safeValue(tr("Location missing (not on the map): ", "Lieu manquant (absent de la carte) : ") + missing.map((n) => n.id).join(", "))}</p>`
+      : "");
+}
+
+/* ----- Street map ----- */
+function initLeaflet() {
+  // Page scrolling over the map should scroll the page, not zoom the map.
+  leafletMap = L.map("leaflet-map", { zoomControl: true, scrollWheelZoom: false });
+  tileLayer = L.tileLayer("https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png", {
+    subdomains: "abc",
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors · style <a href="https://www.hotosm.org/">Humanitarian OpenStreetMap Team</a> · hosted by <a href="https://openstreetmap.fr/">OpenStreetMap France</a>'
+  });
+  tileLayer.on("tileload", () => { tileErrors = 0; });
+  tileLayer.on("tileerror", () => {
+    tileErrors++;
+    if (tileErrors >= 3 && !tilesFailed) { tilesFailed = true; renderMap(false); }
+  });
+  tileLayer.addTo(leafletMap);
+  leafletLayer = L.layerGroup().addTo(leafletMap);
+}
+function frameLeaflet(data) {
+  const c = centre();
+  const pts = [[c.lat, c.lon]];
+  data.nodes.forEach((n) => { if (!n.own && n.point && distanceKm(c, n.point) <= VIEW_KM) pts.push([n.point.lat, n.point.lon]); });
+  if (pts.length > 1) leafletMap.fitBounds(L.latLngBounds(pts), { padding: [36, 36], maxZoom: 13 });
+  else leafletMap.setView([c.lat, c.lon], 12);
+}
+function focusPin(id) {
+  const el = document.querySelector('#leaflet-map [data-pin="' + id + '"]');
+  if (el && el.focus) el.focus();
+}
+function renderLeaflet(data, reframe) {
+  const fresh = !leafletMap;
+  if (fresh) initLeaflet();
+  leafletMap.invalidateSize();
+  leafletLayer.clearLayers();
+  const c = centre();
+  const claimed = claimedNeedSet();
+  if (showVectors) {
+    data.pairs.forEach((p) => {
+      const done = dispatchedMatchIds.has(p.id);
+      if (!done && claimed.has(p.need.id)) return;
+      L.polyline([[p.need.point.lat, p.need.point.lon], [p.offer.point.lat, p.offer.point.lon]],
+        { color: "#1f4e8c", weight: 2.5, opacity: 0.85, dashArray: done ? null : "6 6", interactive: false }).addTo(leafletLayer);
+    });
+  }
+  const addPin = (id, kind, glyph, label, point) => {
+    const m = L.marker([point.lat, point.lon], {
+      icon: L.divIcon({ className: "", html: `<div class="qr-pin ${kind}${selectedNodeId === id ? " selected-pin" : ""}" aria-hidden="true">${glyph}</div>`, iconSize: [32, 32], iconAnchor: [16, 16] }),
+      title: label,
+      keyboard: true,
+      riseOnHover: true,
+      zIndexOffset: kind === "urgent" ? 1000 : kind === "you" ? 500 : 0
+    });
+    m.on("click", () => {
+      const el = m.getElement();
+      const hadFocus = !!el && document.activeElement === el;
+      inspectNode(id);
+      if (hadFocus) focusPin(id);
+    });
+    m.addTo(leafletLayer);
+    const el = m.getElement();
+    if (el) { el.setAttribute("data-pin", id); el.setAttribute("aria-label", label); }
+  };
+  data.nodes.forEach((n) => {
+    if (n.own || !n.point) return;
+    addPin(n.id, pinKind(n, claimed), catById(n.category).icon, nodeLine(n, c, claimed), n.point);
+  });
+  addPin("YOU", "you", "★", youLabel(), c);
+  if (fresh || reframe) frameLeaflet(data);
+}
+// After adding a post from a far town, show that town on the street map (the radar lists it in the status note instead).
+function focusMapOn(pt) {
+  if (!pt || !leafletMap || !dashboardVisible || isTextOnly() || useRadar()) return false;
+  leafletMap.setView([pt.lat, pt.lon], 10);
+  return true;
+}
+
+/* ----- Offline radar (no downloads) ----- */
+function renderRadar(data) {
+  const svg = $("radar-map");
+  const c = centre();
+  const claimed = claimedNeedSet();
+  const W = 800, H = 400, M = 34;
+  const kx = 111.32 * Math.cos(toRad(c.lat)), ky = 110.57;
+  const km = (p) => ({ x: (p.lon - c.lon) * kx, y: (p.lat - c.lat) * ky });
+  const inView = (p) => distanceKm(c, p) <= VIEW_KM;
+  const shown = data.nodes.filter((n) => !n.own && n.point && inView(n.point));
+  let hx = 1, hy = 0.5;
+  shown.forEach((n) => { const k = km(n.point); hx = Math.max(hx, Math.abs(k.x) * 1.25); hy = Math.max(hy, Math.abs(k.y) * 1.25); });
+  const s = Math.min((W / 2 - M) / hx, (H / 2 - M) / hy);
+  const px = (p) => { const k = km(p); return { x: (W / 2 + k.x * s).toFixed(1), y: (H / 2 - k.y * s).toFixed(1) }; };
+  const step = [0.5, 1, 2, 5, 10, 20, 50, 100].filter((v) => v * s <= 160).pop() || 0.5;
+  const parts = [];
+  for (let i = 1; i <= 12 && i * step * s <= Math.hypot(W, H) / 2; i++) {
+    parts.push(`<circle cx="${W / 2}" cy="${H / 2}" r="${(i * step * s).toFixed(1)}" fill="none" stroke="#c4d6ca" stroke-width="1"/>`);
+  }
+  parts.push(`<line x1="${W / 2}" y1="0" x2="${W / 2}" y2="${H}" stroke="#d3e1d7" stroke-width="1"/>`);
+  parts.push(`<line x1="0" y1="${H / 2}" x2="${W}" y2="${H / 2}" stroke="#d3e1d7" stroke-width="1"/>`);
+  parts.push(`<text x="14" y="24" font-size="13" font-weight="700" fill="#2c443b">${safeValue(tr("Offline view", "Vue hors ligne"))}</text>`);
+  parts.push(`<text x="${W - 14}" y="24" text-anchor="end" font-size="13" font-weight="700" fill="#2c443b">N ↑</text>`);
+  const bar = step * s;
+  parts.push(`<line x1="16" y1="${H - 16}" x2="${(16 + bar).toFixed(1)}" y2="${H - 16}" stroke="#172e29" stroke-width="3"/>` +
+    `<line x1="16" y1="${H - 22}" x2="16" y2="${H - 10}" stroke="#172e29" stroke-width="2"/>` +
+    `<line x1="${(16 + bar).toFixed(1)}" y1="${H - 22}" x2="${(16 + bar).toFixed(1)}" y2="${H - 10}" stroke="#172e29" stroke-width="2"/>` +
+    `<text x="16" y="${H - 26}" font-size="12" font-weight="700" fill="#172e29">${step} km</text>`);
+  if (showVectors) {
+    data.pairs.forEach((p) => {
+      const done = dispatchedMatchIds.has(p.id);
+      if ((!done && claimed.has(p.need.id)) || !inView(p.need.point) || !inView(p.offer.point)) return;
+      const a = px(p.need.point), b = px(p.offer.point);
+      parts.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="#1f4e8c" stroke-width="2.5" stroke-opacity="0.85"${done ? "" : ' stroke-dasharray="6 6"'}/>`);
+    });
+  }
+  const pin = (id, kind, glyph, label, point, tag) => {
+    const q = px(point);
+    return `<g data-node="${safeValue(id)}" tabindex="0" role="button" aria-label="${safeValue(label)}" transform="translate(${q.x} ${q.y})" style="cursor:pointer">` +
+      (selectedNodeId === id ? `<circle r="17" fill="none" stroke="#172e29" stroke-width="3"/>` : "") +
+      (kind === "urgent" ? `<circle r="15" fill="#b3261e" fill-opacity="0.22"/>` : "") +
+      `<circle r="11" fill="${PIN_FILL[kind]}" stroke="#fff" stroke-width="2.5"/>` +
+      `<text text-anchor="middle" dominant-baseline="central" font-size="11" aria-hidden="true">${glyph}</text>` +
+      `<text x="15" y="4" font-size="11" font-weight="700" fill="#172e29" stroke="#fff" stroke-width="3" paint-order="stroke" aria-hidden="true">${safeValue(tag)}</text></g>`;
+  };
+  const order = { offer: 0, need: 1, dispatched: 1, urgent: 2 };
+  shown.map((n) => ({ n, kind: pinKind(n, claimed) }))
+    .sort((a, b) => order[a.kind] - order[b.kind])
+    .forEach(({ n, kind }) => parts.push(pin(n.id, kind, catById(n.category).icon, nodeLine(n, c, claimed), n.point, n.id)));
+  parts.push(pin("YOU", "you", "★", youLabel(), c, tr("You", "Vous")));
+  svg.innerHTML = parts.join("");
+  svg.setAttribute("aria-label", tr("Offline relief map", "Carte d'aide hors ligne"));
+}
+
+function renderMap(reframe, data) {
+  data = data || computeMatches();
+  renderMapText(data);
+  updateMapModeButton();
+  if (!dashboardVisible || isTextOnly()) return;
+  const radar = useRadar();
+  $("leaflet-map").toggleAttribute("hidden", radar);
+  $("radar-map").toggleAttribute("hidden", !radar);
+  if (radar) { renderRadar(data); return; }
+  // Only the street map keeps a zoom level, so only it consumes a pending reframe.
+  const frame = !!reframe || needsReframe;
+  needsReframe = false;
+  try { renderLeaflet(data, frame); }
+  catch (err) { console.warn("Street map failed; using the offline view.", err); leafletFailed = true; renderMap(false, data); }
+}
+
+function toggleMapMode() {
+  if (!streetMapReady()) return;
+  forceRadarMode = !forceRadarMode;
+  renderMap(false);
+}
+function toggleVectors() {
+  showVectors = !showVectors;
+  $("toggle-vectors").setAttribute("aria-pressed", String(showVectors));
+  renderMap(false);
+}
+function recentreMap() {
+  needsReframe = true;
+  renderMap(true);
+}
+function onBackOnline() {
+  const hadTileFailure = tilesFailed;
+  tileErrors = 0;
+  tilesFailed = false;
+  if (leafletFailed && !window.L) leafletFailed = false;
+  if (dashboardVisible) loadLeaflet();
+  renderMap(false);
+  if (hadTileFailure && tileLayer && !useRadar()) tileLayer.redraw();
+}
+
+/* ----- Quick Intake: tiles, results, helper inbox, check-ins, print ----- */
+const isUrgent = (tk) => tk.type === "need" && !!tk.urgent;
+const simTag = () => `<span class="tag">${safeValue(tr("SIMULATED", "SIMULÉ"))}</span>`;
+const nameOf = (id) => (String(id).indexOf("YOU") === 0 ? idName(id) : mockName(id) + " · " + id);
+
+function tileHtml(set, id, icon, label, pressed) {
+  return `<button type="button" class="tile" data-set="${set}" data-id="${safeValue(id)}" aria-pressed="${pressed ? "true" : "false"}">` +
+    `<span class="icon" aria-hidden="true">${icon}</span><span>${safeValue(label)}</span></button>`;
+}
+function renderTiles() {
+  ["need", "help"].forEach((set) => {
+    $("tiles-" + set).innerHTML = TILE_CATS.map((c) => tileHtml(set, c.id, c.icon, catLabel(c.id), simple[set].has(c.id))).join("");
+  });
+  $("tiles-status").innerHTML = STATUSES.map((s) => tileHtml("status", s.id, s.icon, lang === "fr" ? s.fr : s.en, simple.status === s.id)).join("");
+}
+function toggleTile(b) {
+  const set = b.getAttribute("data-set"), id = b.getAttribute("data-id");
+  if (set === "status") {
+    simple.status = simple.status === id ? null : id;
+    document.querySelectorAll("#tiles-status .tile").forEach((x) => x.setAttribute("aria-pressed", String(x.getAttribute("data-id") === simple.status)));
+    if (simple.checkMsg) { simple.checkMsg = null; renderCheckMsg(); }
+    return;
+  }
+  if (!simple[set]) return;
+  if (simple[set].has(id)) simple[set].delete(id); else simple[set].add(id);
+  b.setAttribute("aria-pressed", String(simple[set].has(id)));
+}
+
+function showView(name) {
+  if (!$("view-" + name)) name = "home";
+  document.querySelectorAll("#simple .view").forEach((v) => v.toggleAttribute("hidden", v.id !== "view-" + name));
+  if (name === "inbox") renderInbox();
+  if (name === "check") { simple.checkMsg = null; renderCheckMsg(); }
+  const h = document.querySelector("#view-" + name + " h2");
+  if (h) { h.setAttribute("tabindex", "-1"); try { h.focus(); } catch (err) { /* ignore */ } }
+}
+
+// One tap: save what was picked, find nearby matches, alert the nearest helper per picked item (simulated).
+function showResults(kind) {
+  const picked = [...simple[kind]];
+  const type = kind === "need" ? "need" : "offer";
+  getLocation(() => {
+    picked.forEach((cat) => {
+      if (!ownEntries.some((o) => o.type === type && o.category === cat)) ownEntries.push({ type, category: cat, queued: !isOnline() });
+    });
+    simple.kind = kind;
+    simple.showAll = false;
+    simple.picked = picked.length > 0;
+    simple.cats = simple.picked ? picked : TILE_CATS.map((c) => c.id);
+    renderResults(true);
+    showView("result");
+    renderDashboard(false);
+  });
+}
+function resultItems() {
+  const c = centre();
+  const want = simple.kind === "need" ? "offer" : "need";
+  const cats = simple.cats || [];
+  const items = [];
+  liveTickets().forEach((tk) => {
+    if (tk.type !== want || tk.category === "general" || !cats.includes(tk.category)) return;
+    const pt = ticketPoint(tk);
+    if (!pt) return;
+    const km = distanceKm(c, pt);
+    if (km <= 10) items.push({ tk, pt, km });
+  });
+  return items.sort((a, b) => (Number(isUrgent(b.tk)) - Number(isUrgent(a.tk))) || (a.km - b.km));
+}
+function resultCard(x, c, claimed) {
+  const cat = catById(x.tk.category);
+  const tags = [`<span class="tag">📍 ${safeValue(whereText(c, x.pt) + (x.tk.abs ? " · " + x.tk.abs.place : ""))}</span>`];
+  [...new Set(x.tk.sources.map((s) => s.channel))].forEach((ch) => tags.push(`<span class="tag channel-tag">${safeValue(ch)}</span>`));
+  if (claimed.has(x.tk.id)) tags.push(`<span class="tag dispatched-tag">${safeValue(tr("✓ A responder is on it (simulated)", "✓ Un intervenant s'en occupe (simulé)"))}</span>`);
+  tags.push(`<span class="tag">MOCK</span>`);
+  return `<article class="card"><div class="card-header"><strong>${cat.icon} ${safeValue(catLabel(x.tk.category))}</strong>` +
+    `<span class="tag${isUrgent(x.tk) ? " urgent" : ""}">${safeValue(typeLabel(x.tk))}</span></div>` +
+    `<p>${safeValue(tr("From: ", "De : ") + nameOf(x.tk.id))}</p>` +
+    `<p class="muted">“${safeValue(clip(x.tk.sources[0].text, 120))}”</p><div class="tags">${tags.join("")}</div></article>`;
+}
+function renderResults(notify) {
+  if (!simple.kind) return;
+  const items = resultItems();
+  const shown = simple.showAll ? items : items.slice(0, 3);
+  const c = centre();
+  const claimed = claimedNeedSet();
+  $("result-title").textContent = simple.kind === "need"
+    ? tr("Help near you (examples)", "Aide près de vous (exemples)")
+    : tr("Who needs you (examples)", "Qui a besoin de vous (exemples)");
+  let html = shown.map((x) => resultCard(x, c, claimed)).join("");
+  const offline = !isOnline();
+  if (!items.length) {
+    html = `<p class="muted">${safeValue(tr("No example matches within 10 km yet. Try another location or category.", "Aucun jumelage exemple à moins de 10 km pour l'instant. Essayez un autre lieu ou une autre catégorie."))}</p>`;
+  } else if (simple.picked && offline) {
+    html += `<p class="muted">${queuedTag()} ${safeValue(tr("📴 You're offline. This is saved on this device; nearby helpers will be alerted when you're back online (simulated).",
+      "📴 Vous êtes hors ligne. C'est enregistré sur cet appareil; les aidants proches seront alertés au retour en ligne (simulé)."))}</p>`;
+  } else if (simple.picked) {
+    const note = simple.kind === "need"
+      ? tr("🔔 Nearby helpers were alerted (simulated, nothing sent). A real version would share your name and location with them, with your consent.",
+        "🔔 Les aidants proches ont été alertés (simulé, rien n'est envoyé). Une vraie version leur transmettrait votre nom et votre position, avec votre consentement.")
+      : tr("🔔 These nearby needs were added to your Helper inbox (simulated).", "🔔 Ces besoins proches ont été ajoutés à votre boîte d'aide (simulé).");
+    html += `<p class="muted">${safeValue(note)} <button type="button" class="more-btn" data-go="inbox">${safeValue(t("inboxBtn"))}</button></p>`;
+  }
+  if (simple.kind === "need" && simple.picked) html = `<div class="card-actions">${shareBtn("own")}</div><p id="share-status" class="muted" role="status"></p>` + html;
+  $("result-list").innerHTML = html;
+  const extra = items.length - shown.length;
+  const more = $("see-more");
+  more.textContent = tr("See " + extra + " more", "Voir " + extra + " de plus");
+  more.toggleAttribute("hidden", extra <= 0);
+  if (notify && simple.picked && items.length && !offline) notifyFromResults(items);
+}
+function showAllResults() {
+  simple.showAll = true;
+  renderResults(false);
+  const fourth = $("result-list").querySelectorAll(".card")[3];
+  if (fourth) { fourth.setAttribute("tabindex", "-1"); try { fourth.focus(); } catch (err) { /* ignore */ } }
+}
+
+// Person A needs X near person B who offers X: B's inbox gets A's need (simulated on this device).
+function notifyFromResults(items) {
+  const c = centre();
+  const here = { lat: c.lat, lon: c.lon };
+  const place = me && me.place ? me.place : "";
+  const toMe = simple.kind === "help";
+  const seen = new Set();
+  items.forEach((x) => {
+    if (seen.size >= 3 || seen.has(x.tk.category)) return;
+    seen.add(x.tk.category);
+    addNotification({
+      kind: "need",
+      toId: toMe ? "YOU" : x.tk.id,
+      fromId: toMe ? x.tk.id : "YOU",
+      category: x.tk.category,
+      km: x.km,
+      a: toMe ? here : x.pt,
+      b: toMe ? x.pt : here,
+      place,
+      key: (toMe ? "YOU|" + x.tk.id : x.tk.id + "|YOU") + "|" + x.tk.category + "|" + x.km.toFixed(1)
+    });
+  });
+}
+function addNotification(n) {
+  if (notifications.some((x) => x.key === n.key)) return;
+  notifications.unshift(n);
+  renderInbox();
+}
+function whoLine(id, place) {
+  if (id === "YOU") return tr("You (this device)", "Vous (cet appareil)") + (place ? " · " + place : "");
+  return nameOf(id);
+}
+function inboxCard(x) {
+  const cat = catById(x.category);
+  const what = cat.icon + " " + catLabel(x.category);
+  if (x.kind === "claim") {
+    return `<article class="card"><div class="card-header"><strong>✓ ${safeValue(tr("Responder claimed a match", "Jumelage pris en charge"))}</strong>${simTag()}</div>` +
+      `<p>${safeValue(nameOf(x.offerId) + " → " + nameOf(x.needId))}</p>` +
+      `<p>${safeValue(what + " · " + tr(fmtDist(x.km) + " apart. A real version would put them in touch. Nothing was sent.", "à " + fmtDist(x.km) + ". Une vraie version les mettrait en contact. Rien n'a été envoyé."))}</p></article>`;
+  }
+  const fromYou = x.fromId === "YOU";
+  const tk = fromYou ? null : tickets.find((t2) => t2.id === x.fromId);
+  const urgent = fromYou ? !!cat.clinical : !!(tk && isUrgent(tk));
+  const where = (fmtDist(x.km) + " " + directionOf(x.a, x.b)).trim() + (x.toId === "YOU" ? tr(" of you", " de vous") : tr(" of the helper", " de l'aidant"));
+  const quote = tk ? `<p class="muted">“${safeValue(clip(tk.sources[0].text, 110))}”</p>` : "";
+  const consent = fromYou ? `<p class="muted">${safeValue(tr("A real version would include your name and exact location, shared only with your consent.", "Une vraie version inclurait votre nom et votre position exacte, transmis seulement avec votre consentement."))}</p>` : "";
+  return `<article class="card"><div class="card-header"><strong>🔔 ${safeValue(tr("Nearby need", "Besoin à proximité"))}</strong>${urgent ? `<span class="tag urgent">URGENT</span>` : ""}</div>` +
+    `<p>${safeValue(tr("To: ", "À : ") + whoLine(x.toId, x.place))}<br>${safeValue(tr("From: ", "De : ") + whoLine(x.fromId, x.place))}</p>` +
+    `<p>${safeValue(tr("Needs: ", "Besoin : ") + what + " · 📍 " + where)}</p>${quote}${consent}` +
+    `<div class="tags">${simTag()}<span class="tag">MOCK</span></div></article>`;
+}
+function renderInbox() {
+  const n = notifications.length;
+  $("inbox-count").textContent = n ? "(" + n + ")" : "";
+  $("inbox-list").innerHTML = n
+    ? notifications.map(inboxCard).join("")
+    : `<p class="muted">${safeValue(tr("No alerts yet. Ask for help or offer help, and nearby matches appear here.", "Aucune alerte pour l'instant. Demandez ou offrez de l'aide et les jumelages proches s'afficheront ici."))}</p>`;
+}
+
+function renderCheckMsg() {
+  const m = simple.checkMsg;
+  $("simple-check-message").textContent =
+    m === "noStatus" ? tr("Tap how the person is first.", "Touchez d'abord l'état de la personne.")
+      : m === "noConsent" ? tr("Please confirm you have the person's consent.", "Veuillez confirmer que vous avez le consentement de la personne.")
+      : m === "noName" ? tr("Type the person's name first.", "Tapez d'abord le nom de la personne.")
+        : m === "ok" ? tr("Check-in added to the Command Dashboard (this device only, nothing sent). Thank you.", "Bilan ajouté au tableau de coordination (cet appareil seulement, rien n'est envoyé). Merci.")
+        : m === "okQueued" ? tr("📴 Offline: check-in saved on this device. It will send when you're back online (simulated).", "📴 Hors ligne : bilan enregistré sur cet appareil. Il sera envoyé au retour en ligne (simulé).")
+          : "";
+}
+function doCheck() {
+  if (!simple.status) { simple.checkMsg = "noStatus"; renderCheckMsg(); return; }
+  const name = $("check-name").value.trim().slice(0, 80);
+  if (!name) { simple.checkMsg = "noName"; renderCheckMsg(); $("check-name").focus(); return; }
+  if (!$("simple-consent").checked) { simple.checkMsg = "noConsent"; renderCheckMsg(); return; }
+  const status = simple.status;
+  const contact = $("check-contact").value.trim().slice(0, 80);
+  getLocation(() => {
+    const c = centre();
+    const queued = !isOnline();
+    checkins.push({ lat: c.lat, lon: c.lon, status, place: me && me.place ? me.place : "", name, contact, queued });
+    simple.status = null;
+    $("simple-consent").checked = false;
+    $("check-name").value = "";
+    $("check-contact").value = "";
+    simple.checkMsg = queued ? "okQueued" : "ok";
+    renderTiles();
+    renderCheckMsg();
+    renderDashboard(false);
+  });
+}
+
+function updatePrint() {
+  const mine = (type) => ownEntries.filter((o) => o.type === type).map((o) => o.category);
+  const needs = new Set([...simple.need, ...mine("need")]);
+  const offers = new Set([...simple.help, ...mine("offer")]);
+  const list = (set) => `<ul>${TILE_CATS.map((c) => `<li>${set.has(c.id) ? "☑" : "☐"} ${c.icon} ${safeValue(catLabel(c.id))}</li>`).join("")}</ul>`;
+  const own = checkins.map((ci) => {
+    const s = statusById(ci.status);
+    return `<li>${s.icon} ${safeValue(lang === "fr" ? s.fr : s.en)} · ${safeValue(ci.name)}${ci.contact ? " · " + safeValue(ci.contact) : ""}${ci.place ? " · " + safeValue(ci.place) : ""}</li>`;
+  }).join("");
+  $("print-content").innerHTML =
+    `<h3>${safeValue(tr("I need", "J'ai besoin de"))}</h3>${list(needs)}` +
+    `<h3>${safeValue(tr("I can help with", "Je peux aider avec"))}</h3>${list(offers)}` +
+    (own ? `<h3>${safeValue(tr("Check-ins on this device", "Bilans sur cet appareil"))}</h3><ul>${own}</ul>` : "");
+}
+
+/* ----- Command Dashboard actions, language, wiring ----- */
+let toastTimer = null;
+const PREFS_KEY = "quickresponse-prefs-v4";
+
+function showToast(msg) {
+  const el = $("dispatch-toast");
+  el.textContent = msg;
+  el.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { el.hidden = true; }, 9000);
+}
+function claimMatch(mid) {
+  const p = computeMatches().pairs.find((x) => x.id === mid);
+  if (!p || claimedNeedSet().has(p.need.id)) return;
+  dispatchedMatchIds.add(mid);
+  const what = catById(p.need.category).icon + " " + catLabel(p.need.category);
+  let how;
+  if (p.need.own) {
+    how = tr("A real version would alert the person through Quick Intake on their phone — not sent in this demo.",
+      "Une vraie version alerterait la personne par la saisie rapide sur son téléphone — rien n'est envoyé dans cette démo.");
+  } else {
+    const chans = [...new Set(p.need.tk.sources.map((s) => s.channel))].join(", ");
+    how = tr("A real version would reply on the original " + chans + " post — not sent in this demo.",
+      "Une vraie version répondrait au message d'origine (" + chans + ") — rien n'est envoyé dans cette démo.");
+  }
+  showToast(tr("✓ Claimed (simulated): ", "✓ Pris en charge (simulé) : ") + idName(p.offer.id) + " → " + idName(p.need.id) +
+    " · " + what + " · " + tr(fmtDist(p.km) + " apart. ", "à " + fmtDist(p.km) + ". ") + how);
+  addNotification({ kind: "claim", needId: p.need.id, offerId: p.offer.id, category: p.need.category, km: p.km, key: "claim|" + mid });
+  renderDashboard(false);
+}
+
+function setChannel(ch) {
+  currentChannel = ch;
+  document.querySelectorAll("#ingest-channels [data-channel]").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-channel") === ch)));
+}
+function loadPreset(btn) {
+  const text = btn.getAttribute("data-preset") || "";
+  const raw = btn.getAttribute("data-pin");
+  const pin = raw ? raw.split(",").map(Number) : null;
+  setChannel(btn.getAttribute("data-preset-channel") || currentChannel);
+  $("ingest-text").value = text;
+  pendingPreset = { text, pin: pin && pin.length === 2 && pin.every(isFinite) ? pin : null };
+  const press = tr(" Press “" + t("ingestBtn") + "”.", " Appuyez sur « " + t("ingestBtn") + " ».");
+  $("ingest-feedback").textContent = (pendingPreset.pin
+    ? tr("Example loaded with an example map position.", "Exemple chargé avec une position exemple sur la carte.")
+    : tr("Example loaded.", "Exemple chargé.")) + press;
+}
+function doIngest() {
+  const box = $("ingest-text");
+  const fb = $("ingest-feedback");
+  const text = box.value.trim();
+  if (!text) { fb.textContent = tr("Paste or type a post first.", "Collez ou tapez un message d'abord."); box.focus(); return; }
+  const pin = pendingPreset && pendingPreset.text.trim() === text ? pendingPreset.pin : null;
+  pendingPreset = null;
+  const res = ingestPost(text, currentChannel, pin);
+  const tk = res.ticket;
+  const c = centre();
+  let msg, far = null;
+  if (res.kind === "merged") {
+    msg = tr("Merged into " + tk.id + ": same need, same place (" + fmtDist(res.km) + " apart). " + tk.id + " now has " + tk.sources.length + " posts.",
+      "Fusionné avec " + tk.id + " : même besoin, même endroit (à " + fmtDist(res.km) + "). " + tk.id + " compte maintenant " + tk.sources.length + " messages.");
+  } else {
+    msg = tr("Added ", "Ajouté ") + tk.id + " · " + catLabel(tk.category) + " · " + typeLabel(tk) + ". ";
+    if (res.point) {
+      msg += "📍 " + whereText(c, res.point) + (tk.abs ? " · " + tk.abs.place + tr(" (named in post)", " (nommée dans le message)") : "") + ".";
+      if (distanceKm(c, res.point) > VIEW_KM) { msg += " " + tr("More than 50 km away.", "À plus de 50 km."); far = res.point; }
+    } else {
+      msg += tr("Location missing: flagged for a person to check; not on the map or matched.", "Lieu manquant : signalé pour vérification; absent de la carte et des jumelages.");
+    }
+    if (tk.category === "general") msg += " " + tr("Category unclear: a person should read it.", "Catégorie incertaine : une personne devrait le lire.");
+    if (res.kind === "review") {
+      msg += " " + tr("Possible duplicate of " + tk.reviewOf + ": check it under “" + t("fReview") + "”.", "Doublon possible de " + tk.reviewOf + " : à vérifier sous « " + t("fReview") + " ».");
+    }
+  }
+  fb.textContent = msg;
+  box.value = "";
+  renderDashboard(false);
+  if (far) focusMapOn(far);
+}
+
+/* ----- Share, resolve, offline queue ----- */
+const osmLink = (p) => "https://www.openstreetmap.org/?mlat=" + p.lat.toFixed(5) + "&mlon=" + p.lon.toFixed(5) + "#map=16/" + p.lat.toFixed(5) + "/" + p.lon.toFixed(5);
+function shareTextFor(id) {
+  const lines = [];
+  if (id === "own") {
+    const cats = (simple.cats || []).map((k) => catById(k).icon + " " + catLabel(k));
+    lines.push(tr("🆘 I need help: ", "🆘 J'ai besoin d'aide : ") + cats.join(", "));
+    if (me && !me.place && !me.denied) lines.push(tr("My location: ", "Ma position : ") + osmLink(centre()));
+    else lines.push(tr("Near ", "Près de ") + (me && me.place ? me.place : "Edmonton") + tr(" (demo location)", " (position exemple)"));
+  } else {
+    const tk = tickets.find((x) => x.id === id);
+    if (!tk) return "";
+    lines.push(tr("[DEMO – example post] ", "[DÉMO – message exemple] ") + typeLabel(tk) + ": " + catById(tk.category).icon + " " + catLabel(tk.category) + " · " + mockName(tk.id));
+    lines.push("“" + clip(tk.sources[0].text, 200) + "”");
+    const pt = ticketPoint(tk);
+    if (pt) lines.push(tr("Location: ", "Lieu : ") + (tk.abs ? tk.abs.place + " · " : "") + osmLink(pt));
+  }
+  lines.push(tr("Sent from QuickResponse (demo)", "Envoyé depuis QuickResponse (démo)"));
+  return lines.join("\n");
+}
+function shareStatus(btn, msg) {
+  const el = btn && btn.closest("#view-result") ? $("share-status") : $("feed-status");
+  if (el) el.textContent = msg;
+}
+function smsFallback(text, btn) {
+  shareStatus(btn, tr("Opening your text messages…", "Ouverture de vos messages texte…"));
+  try { location.href = "sms:?&body=" + encodeURIComponent(text); } catch (err) { /* no SMS app */ }
+}
+function copyOrSms(text, btn) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(
+      () => shareStatus(btn, tr("Copied. Paste it into a text or post.", "Copié. Collez-le dans un texto ou une publication.")),
+      () => smsFallback(text, btn));
+  } else smsFallback(text, btn);
+}
+function shareItem(id, btn) {
+  const text = shareTextFor(id);
+  if (!text) return;
+  if (navigator.share) {
+    navigator.share({ text }).then(
+      () => shareStatus(btn, tr("Shared.", "Partagé.")),
+      (err) => { if (!err || err.name !== "AbortError") copyOrSms(text, btn); });
+  } else copyOrSms(text, btn);
+}
+function resolveItem(id) {
+  id = String(id);
+  if (id.indexOf("YOU-") === 0) {
+    const parts = id.split("-");
+    const type = parts[1], category = parts.slice(2).join("-");
+    const i = ownEntries.findIndex((o) => o.type === type && o.category === category);
+    if (i < 0) return;
+    ownEntries.splice(i, 1);
+  } else {
+    if (!tickets.some((x) => x.id === id) || resolvedIds.has(id)) return;
+    resolvedIds.add(id);
+    tickets.forEach((x) => { if (x.reviewOf === id) { x.reviewOf = null; x.reviewKm = null; } });
+  }
+  if (selectedNodeId === id) selectedNodeId = null;
+  $("feed-status").textContent = tr(idName(id) + " marked resolved: removed from the map, counts and matches.", idName(id) + " marqué comme réglé : retiré de la carte, des compteurs et des jumelages.");
+  renderDashboard(false);
+  if (simple.kind) renderResults(false);
+}
+function reopenItem(id) {
+  if (!resolvedIds.delete(id)) return;
+  $("feed-status").textContent = tr(id + " reopened.", id + " rouvert.");
+  renderDashboard(false);
+  if (simple.kind) renderResults(false);
+}
+const queuedCount = () => liveTickets().filter((x) => x.queued).length + ownEntries.filter((o) => o.queued).length + checkins.filter((c) => c.queued).length;
+let backOnlineMsg = "";
+let backOnlineTimer = null;
+function flushQueue() {
+  const n = queuedCount();
+  if (!n) return;
+  const ownNeed = ownEntries.some((o) => o.queued);
+  [tickets, ownEntries, checkins].forEach((list) => list.forEach((x) => { x.queued = false; }));
+  backOnlineMsg = tr("Back online: " + n + (n === 1 ? " queued item" : " queued items") + " sent (simulated)",
+    "De retour en ligne : " + n + (n === 1 ? " élément en attente envoyé" : " éléments en attente envoyés") + " (simulé)");
+  clearTimeout(backOnlineTimer);
+  backOnlineTimer = setTimeout(() => { backOnlineMsg = ""; updateConnection(); }, 9000);
+  showToast(backOnlineMsg + ".");
+  if (simple.checkMsg === "okQueued") { simple.checkMsg = "ok"; renderCheckMsg(); }
+  if (simple.kind) renderResults(ownNeed);
+  renderDashboard(false);
+}
+
+function renderDashboard(reframe) {
+  const data = computeMatches();
+  renderKpis(data);
+  renderMatches(data);
+  renderFeed();
+  renderCheckins();
+  renderMap(reframe, data);
+  renderInspector(data);
+  renderInbox();
+  updateConnection();
+}
+
+function selectTab(which, focus) {
+  const dash = which === "dashboard";
+  [["intake", !dash], ["dashboard", dash]].forEach(([name, on]) => {
+    const tab = $("tab-" + name);
+    tab.setAttribute("aria-selected", String(on));
+    tab.setAttribute("tabindex", on ? "0" : "-1");
+    $("panel-" + name).toggleAttribute("hidden", !on);
+    if (on && focus) tab.focus();
+  });
+  dashboardVisible = dash;
+  if (!dash) return;
+  loadLeaflet();
+  renderDashboard(false);
+  // Leaflet measures its box; measure again after the browser has laid out the newly shown panel.
+  (window.requestAnimationFrame || setTimeout)(() => renderMap(false));
+}
+
+function loadPrefs() {
+  try { return JSON.parse(localStorage.getItem(PREFS_KEY)) || {}; } catch (err) { return {}; }
+}
+function savePrefs() {
+  try { localStorage.setItem(PREFS_KEY, JSON.stringify({ language: lang, textOnly: isTextOnly() })); } catch (err) { /* storage off */ }
+}
+function updateConnection() {
+  const on = isOnline();
+  const q = on ? 0 : queuedCount();
+  $("connection").textContent = on
+    ? (backOnlineMsg || tr("Online · alerts are simulated", "En ligne · alertes simulées"))
+    : tr("Offline · alerts are simulated", "Hors ligne · alertes simulées") +
+      (q ? tr(" · " + q + " waiting to send", " · " + q + " en attente d'envoi") : "");
+}
+function setLanguage(l) {
+  lang = l === "fr" ? "fr" : "en";
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+  document.querySelectorAll(".lang-btn").forEach((b) => b.setAttribute("aria-pressed", String(b.getAttribute("data-lang") === lang)));
+  $("radar-map").setAttribute("aria-label", tr("Offline relief map", "Carte d'aide hors ligne"));
+  $("ingest-text").setAttribute("aria-label", tr("Post text", "Texte du message"));
+  $("ingest-channels").setAttribute("aria-label", tr("Channel", "Canal"));
+  $("feed-filters").setAttribute("aria-label", tr("Filter", "Filtre"));
+  ["ingest-feedback", "feed-status"].forEach((id) => { $(id).textContent = ""; });
+  $("dispatch-toast").hidden = true;
+  renderTiles();
+  setLocText();
+  updateConnection();
+  if (simple.kind) renderResults(false);
+  renderCheckMsg();
+  renderDashboard(false);
+  savePrefs();
+}
+
+document.addEventListener("click", (e) => {
+  const el = e.target && e.target.closest ? e.target : null;
+  if (!el) return;
+  const hit = (sel) => el.closest(sel);
+  let b;
+  if ((b = hit(".lang-btn"))) { setLanguage(b.getAttribute("data-lang")); return; }
+  if ((b = hit(".place-btn"))) { usePlace(b.getAttribute("data-place")); return; }
+  if ((b = hit("[role=tab]"))) { selectTab(b.id === "tab-dashboard" ? "dashboard" : "intake", false); return; }
+  if ((b = hit("[data-jump]"))) {
+    selectTab("dashboard", false);
+    const target = $(b.getAttribute("data-jump"));
+    if (target) {
+      try { target.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (err) { /* older browsers */ }
+      target.setAttribute("tabindex", "-1");
+      try { target.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
+    }
+    return;
+  }
+  if ((b = hit("[data-go]"))) { showView(b.getAttribute("data-go")); return; }
+  if (hit("[data-loc]") || hit("#dash-gps")) { getLocation(null, true); return; }
+  if ((b = hit(".tile"))) { toggleTile(b); return; }
+  if (hit("#go-need")) { showResults("need"); return; }
+  if (hit("#go-help")) { showResults("help"); return; }
+  if (hit("#go-check")) { doCheck(); return; }
+  if (hit("#see-more")) { showAllResults(); return; }
+  if (hit("#toggle-vectors")) { toggleVectors(); return; }
+  if (hit("#toggle-map-mode")) { toggleMapMode(); return; }
+  if (hit("#recentre")) { recentreMap(); return; }
+  if ((b = hit("[data-channel]"))) { setChannel(b.getAttribute("data-channel")); return; }
+  if ((b = hit(".preset-btn"))) { loadPreset(b); return; }
+  if (hit("#ingest-btn")) { doIngest(); return; }
+  if ((b = hit("[data-filter]"))) { feedFilter = b.getAttribute("data-filter"); $("feed-status").textContent = ""; renderFeed(); return; }
+  if ((b = hit(".dispatch-btn[data-match-id]"))) { claimMatch(b.getAttribute("data-match-id")); return; }
+  if ((b = hit("[data-review-merge]"))) { reviewMerge(b.getAttribute("data-review-merge")); return; }
+  if ((b = hit("[data-review-keep]"))) { reviewKeep(b.getAttribute("data-review-keep")); return; }
+  if ((b = hit("[data-share]"))) { shareItem(b.getAttribute("data-share"), b); return; }
+  if ((b = hit("[data-resolve]"))) { resolveItem(b.getAttribute("data-resolve")); return; }
+  if ((b = hit("[data-reopen]"))) { reopenItem(b.getAttribute("data-reopen")); return; }
+  if (hit("#inspector-jump")) { jumpToCard(); return; }
+  if ((b = hit("#radar-map [data-node]"))) { inspectNode(b.getAttribute("data-node"), false); return; }
+  if (hit("#print")) { updatePrint(); window.print(); }
+});
+
+document.addEventListener("keydown", (e) => {
+  const tgt = e.target && e.target.closest ? e.target : null;
+  if (!tgt) return;
+  if (tgt.getAttribute("role") === "tab") {
+    const cur = tgt.id === "tab-dashboard" ? 1 : 0;
+    let next = null;
+    if (e.key === "ArrowRight" || e.key === "ArrowLeft") next = 1 - cur;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = 1;
+    if (next !== null) { e.preventDefault(); selectTab(next ? "dashboard" : "intake", true); }
+    return;
+  }
+  const node = tgt.closest("#radar-map [data-node]");
+  if (node && (e.key === "Enter" || e.key === " " || e.key === "Spacebar")) { e.preventDefault(); inspectNode(node.getAttribute("data-node"), true); return; }
+  if (tgt.id === "ingest-text" && e.key === "Enter" && !e.isComposing) { e.preventDefault(); doIngest(); }
+});
+
+$("text-only").addEventListener("change", (e) => {
+  document.body.classList.toggle("text-only", e.target.checked);
+  savePrefs();
+  if (dashboardVisible) loadLeaflet();
+  renderMap(false);
+});
+window.addEventListener("online", () => { flushQueue(); updateConnection(); onBackOnline(); });
+window.addEventListener("offline", () => { backOnlineMsg = ""; updateConnection(); renderMap(false); if (simple.kind) renderResults(false); });
+window.addEventListener("beforeprint", updatePrint);
+
+(function init() {
+  const prefs = loadPrefs();
+  if (prefs.textOnly) { document.body.classList.add("text-only"); $("text-only").checked = true; }
+  seed();
+  setLanguage(prefs.language === "fr" ? "fr" : "en");
+  if (location.hash === "#dashboard") selectTab("dashboard", false);
+})();
+</script></body></html>
