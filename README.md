@@ -114,4 +114,4 @@ Tip: pick **Jasper** as the demo location, then try **I need help → Shelter**,
 
 - Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), tiles by Humanitarian OpenStreetMap Team / OSM France
 - Town coordinates: GeoNames, [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada)
-- Built by **Team QuickResponse** at the University of Alberta Climate-Health (Wildfire) Hackathon 2026, with help from GitHub Copilot.
+- Built by **Team QuickResponse** at the University of Alberta Climate-Health (Wildfire) Hackathon 2026.
